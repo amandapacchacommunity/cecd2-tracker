@@ -12,6 +12,8 @@
     --cream: #f6f1e7; --blush: #f1d6cf; --mist: #cfe0e6; --sun: #f3c623; --sky: #6fa6d6;
     --tangerine: #ef7f2a; --rose: #e2508a; --lime: #a7b83c; --poppy: #d6362c; --plum: #8a6a9c;
     --slate: #8a8fa0; --navy: #34437a; --night: #1d2030;
+    /* Flag references: NYC (blue, white, orange) and New York State (navy, gold). */
+    --nyc-blue: #0f3c8a; --nyc-orange: #f26a1b; --nys-blue: #14285a; --nys-gold: #f2b134;
     --pass: #2f7d4f; --pass-soft: #e2f0e4; --fail: #c0392f; --fail-soft: #f9e1dd;
     --abst: #8a6400; --abst-soft: #fbefcf; --gray-soft: #efeae0;
     --shadow: 0 1px 0 rgba(80,60,30,.05), 0 2px 3px rgba(80,60,30,.08), 0 10px 18px -10px rgba(80,60,30,.28);
@@ -41,10 +43,21 @@
   .hero p { margin: 0; color: #5d5a6a; max-width: 560px; }
   @media (prefers-color-scheme: dark) { .hero { background: #ece6da; } }
 
+  /* NYC tricolor paper tab */
+  .badge { display: inline-flex; align-items: stretch; margin-bottom: 12px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: #fffdf8; }
+  .badge .flag { display: flex; width: 33px; }
+  .badge .flag i { flex: 1; }
+  .badge .flag i:nth-child(1) { background: var(--nyc-blue); }
+  .badge .flag i:nth-child(2) { background: #fffdf8; }
+  .badge .flag i:nth-child(3) { background: var(--nyc-orange); }
+  .badge .label { padding: 4px 10px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--nys-blue); border-left: 3px solid var(--nys-gold); }
+  .stripe { height: 10px; border-radius: 6px; margin-top: 36px; box-shadow: var(--shadow);
+    background: linear-gradient(90deg, var(--nyc-blue) 0 33.3%, #fffdf8 33.3% 66.6%, var(--nyc-orange) 66.6%); }
+  .stripe + footer { margin-top: 12px; }
   .paper { background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); }
 
-  .banner { margin: -26px 0 18px; padding: 16px 18px; position: relative; z-index: 2; border-top: 6px solid var(--sun); }
-  .banner .kicker { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--tangerine); }
+  .banner { margin: -26px 0 18px; padding: 16px 18px; position: relative; z-index: 2; border-top: 6px solid var(--nys-gold); }
+  .banner .kicker { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--nyc-orange); }
   .banner .when { font-weight: 750; font-size: 1.05rem; margin: 2px 0; }
   .banner .small { font-size: .875rem; color: var(--muted); }
 
@@ -119,6 +132,7 @@
 <body>
 <header class="hero">
   <div class="wrap">
+    <div class="badge"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">New York City · Manhattan · District 2</span></div>
     <h1>CEC District 2 Resolution Tracker</h1>
     <p>What Manhattan's District 2 Community Education Council votes on, and what it means for K–5 and Gifted &amp; Talented families.</p>
   </div>
@@ -181,6 +195,7 @@
     <ul id="links"></ul>
   </section>
 
+  <div class="stripe" aria-hidden="true"></div>
   <footer id="footer"></footer>
 </div>
 
@@ -238,8 +253,8 @@
   // Layered paper landscape for the header: original wavy bands, cream at top to navy at the base.
   function drawLayers() {
     const svg = document.getElementById("layers");
-    const colors = ["#efe7d8", "#f1d6cf", "#cfe0e6", "#f3c623", "#6fa6d6", "#ef7f2a", "#e2508a",
-                    "#a7b83c", "#d6362c", "#8a6a9c", "#8a8fa0", "#34437a", "#1d2030"];
+    const colors = ["#efe7d8", "#f1d6cf", "#cfe0e6", "#f2b134", "#6fa6d6", "#f26a1b", "#e2508a",
+                    "#a7b83c", "#d6362c", "#8a6a9c", "#fffdf8", "#0f3c8a", "#14285a"];
     const ns = "http://www.w3.org/2000/svg";
     const defs = document.createElementNS(ns, "defs");
     defs.innerHTML = '<filter id="lift" x="-5%" y="-30%" width="110%" height="160%">' +
@@ -297,11 +312,12 @@
     const stats = document.getElementById("stats");
     [[resolutions.length, "resolutions tracked", ["--cream", "--blush", "--mist"]],
      [passed, "passed", ["--lime", "--sky", "--mist"]],
-     [failed, "failed", ["--poppy", "--tangerine", "--sun"]],
-     [direct, "directly affect K–5 / G&T", ["--rose", "--plum", "--navy"]]]
+     [failed, "failed", ["--poppy", "--nyc-orange", "--nys-gold"]],
+     [direct, "directly affect K–5 / G&T", ["--nyc-blue", "#fffdf8", "--nyc-orange"]]]
       .forEach(([n, l, c]) => {
         const s = el("div", { class: "stat paper" }, el("b", { text: String(n) }), el("span", { text: l }));
-        s.style.setProperty("--c1", `var(${c[0]})`); s.style.setProperty("--c2", `var(${c[1]})`); s.style.setProperty("--c3", `var(${c[2]})`);
+        const v = x => x.startsWith("--") ? `var(${x})` : x;
+        s.style.setProperty("--c1", v(c[0])); s.style.setProperty("--c2", v(c[1])); s.style.setProperty("--c3", v(c[2]));
         stats.append(s);
       });
 
@@ -407,7 +423,7 @@
     const links = document.getElementById("links");
     meta.links.forEach(l => links.append(el("li", {}, el("a", { href: l.url, text: l.label }))));
     document.getElementById("footer").textContent =
-      "Maintained by parent volunteers. Last updated " + fmtDate(meta.last_updated) + ". Not affiliated with NYC Public Schools or CECD2.";
+      "Maintained by parent volunteers. Last updated " + fmtDate(meta.last_updated) + ". Not affiliated with NYC Public Schools or CECD2. Colors reference the flags of New York City and New York State.";
   }).catch(err => {
     document.getElementById("list").textContent = "Couldn't load the tracker data. If you opened this file directly, view it through GitHub Pages or a local web server instead.";
     console.error(err);
