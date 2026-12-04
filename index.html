@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CEC District 2 Resolution Tracker</title>
-<meta name="description" content="A parent-maintained tracker of Community Education Council District 2 (Manhattan) resolutions and votes, with a focus on K–5 and Gifted & Talented families.">
+<meta name="description" content="An independent tracker of Community Education Council District 2 (Manhattan) resolutions and votes, with a focus on K–5 and Gifted & Talented families.">
 <style>
   /* Visual identity: layered cut paper. Palette runs from cream through brights to navy. */
   :root {
@@ -132,7 +132,7 @@
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="badge"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">New York City · Manhattan · District 2</span></div>
+    <div class="badge"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Independent · Manhattan District 2</span></div>
     <h1>CEC District 2 Resolution Tracker</h1>
     <p>What Manhattan's District 2 Community Education Council votes on, and what it means for K–5 and Gifted &amp; Talented families.</p>
   </div>
@@ -169,7 +169,8 @@
 
   <section id="tab-about" class="hidden prose paper">
     <h3>What this is</h3>
-    <p>A parent-maintained summary of resolutions passed or considered by Community Education Council District 2 during the 2025–2027 term. It is not an official record. Check the council's own minutes and voting results for anything you plan to cite.</p>
+    <p>An independent project that summarizes resolutions passed or considered by Community Education Council District 2 during the 2025–2027 term.</p>
+    <p><strong>This site is not an organization and doesn't speak for one.</strong> It isn't affiliated with, endorsed by or run on behalf of CEC District 2, NYC Public Schools, any school, PTA or parent association, or any city or state agency. It takes no positions on resolutions. It's not an official record either, so check the council's own minutes and voting results before citing anything.</p>
     <h3>How a resolution passes</h3>
     <p>It takes <strong>7 yes votes</strong>, a majority of the 12 voting seats, not just more yes than no. That's why some 6–0 and 6–5 votes failed.</p>
     <h3>K–5 / G&amp;T impact</h3>
@@ -423,7 +424,7 @@
     const links = document.getElementById("links");
     meta.links.forEach(l => links.append(el("li", {}, el("a", { href: l.url, text: l.label }))));
     document.getElementById("footer").textContent =
-      "Maintained by parent volunteers. Last updated " + fmtDate(meta.last_updated) + ". Not affiliated with NYC Public Schools or CECD2. Colors reference the flags of New York City and New York State.";
+      "An independent project. Not affiliated with CEC District 2, NYC Public Schools, any school or PTA, or any government agency. Last updated " + fmtDate(meta.last_updated) + ". Colors reference the flags of New York City and New York State.";
   }).catch(err => {
     document.getElementById("list").textContent = "Couldn't load the tracker data. If you opened this file directly, view it through GitHub Pages or a local web server instead.";
     console.error(err);

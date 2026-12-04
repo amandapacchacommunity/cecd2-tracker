@@ -1,6 +1,6 @@
 # CEC District 2 Resolution Tracker
 
-A parent-maintained tracker of resolutions and votes by Manhattan's Community Education Council District 2 (CECD2), with a focus on what affects K–5 and Gifted & Talented families.
+An independent tracker of resolutions and votes by Manhattan's Community Education Council District 2 (CECD2), with a focus on what affects K–5 and Gifted & Talented families.
 
 It's a single web page (`index.html`) that reads its data from the CSV files in `data/`. To update the site, edit the data files; you don't need to touch the page.
 
@@ -41,4 +41,6 @@ Subcategories are free text. Reuse existing ones where they fit, for example *Gi
 - [Council minutes, 2026–27](https://drive.google.com/drive/folders/1Nmkp57h4DTiYmljJLd9XRcPnNfSxxOXs)
 - [Meeting videos](https://www.youtube.com/CECDistrict2)
 
-This is not an official record. Check the council's own minutes and voting results before citing anything.
+## Independence
+
+This is an independent project, not an organization. It isn't affiliated with, endorsed by or run on behalf of CEC District 2, NYC Public Schools, any school, PTA or parent association, or any city or state agency, and it takes no positions on resolutions. It's not an official record, so check the council's own minutes and voting results before citing anything.
