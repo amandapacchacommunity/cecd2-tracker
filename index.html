@@ -6,89 +6,130 @@
 <title>CEC District 2 Resolution Tracker</title>
 <meta name="description" content="A parent-maintained tracker of Community Education Council District 2 (Manhattan) resolutions and votes, with a focus on K–5 and Gifted & Talented families.">
 <style>
+  /* Visual identity: layered cut paper. Palette runs from cream through brights to navy. */
   :root {
-    --bg: #fbfaf7; --surface: #ffffff; --ink: #1d232b; --muted: #5f6b78; --line: #e4e1da;
-    --accent: #1f5d8c; --accent-soft: #e6eff6;
-    --pass: #1e7a4c; --pass-soft: #e3f3ea; --fail: #b3362f; --fail-soft: #fae6e4;
-    --abst: #9a6b00; --abst-soft: #fbf1d8; --gray-soft: #eeedea;
-    --direct: #8a2a6b; --direct-soft: #f6e5f0;
+    --bg: #f4f0e8; --paper: #fffdf8; --ink: #22243a; --muted: #6a6878; --line: #e7e0d3;
+    --cream: #f6f1e7; --blush: #f1d6cf; --mist: #cfe0e6; --sun: #f3c623; --sky: #6fa6d6;
+    --tangerine: #ef7f2a; --rose: #e2508a; --lime: #a7b83c; --poppy: #d6362c; --plum: #8a6a9c;
+    --slate: #8a8fa0; --navy: #34437a; --night: #1d2030;
+    --pass: #2f7d4f; --pass-soft: #e2f0e4; --fail: #c0392f; --fail-soft: #f9e1dd;
+    --abst: #8a6400; --abst-soft: #fbefcf; --gray-soft: #efeae0;
+    --shadow: 0 1px 0 rgba(80,60,30,.05), 0 2px 3px rgba(80,60,30,.08), 0 10px 18px -10px rgba(80,60,30,.28);
+    --shadow-lift: 0 1px 0 rgba(80,60,30,.05), 0 4px 6px rgba(80,60,30,.10), 0 16px 26px -12px rgba(80,60,30,.35);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #14171b; --surface: #1c2026; --ink: #e8eaed; --muted: #9aa4af; --line: #2d333b;
-      --accent: #7db4e0; --accent-soft: #1d2d3b;
-      --pass: #6fcf9a; --pass-soft: #193226; --fail: #f08b84; --fail-soft: #3a1f1d;
-      --abst: #e5c06a; --abst-soft: #352c16; --gray-soft: #262b32;
-      --direct: #e29acb; --direct-soft: #37202f;
+      --bg: #1a1c28; --paper: #242737; --ink: #ecebf2; --muted: #a3a2b4; --line: #34374a;
+      --pass: #7fd3a0; --pass-soft: #1f3528; --fail: #f2948b; --fail-soft: #3d2222;
+      --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #2e3143;
+      --shadow: 0 1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.30), 0 10px 18px -10px rgba(0,0,0,.6);
+      --shadow-lift: 0 1px 0 rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.35), 0 16px 26px -12px rgba(0,0,0,.7);
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  a { color: var(--accent); }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 48px; }
-  header { padding: 28px 0 12px; }
-  header h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--muted); }
-  .banner { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
-  .banner .kicker { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
-  .banner .when { font-weight: 650; margin: 2px 0; }
+    font: 16px/1.5 ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--navy); }
+  @media (prefers-color-scheme: dark) { a { color: var(--sky); } }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 56px; }
+
+  /* Paper-layer hero */
+  .hero { position: relative; background: var(--cream); overflow: hidden; }
+  .hero svg { display: block; width: 100%; height: 150px; }
+  .hero .wrap { position: relative; padding-top: 28px; padding-bottom: 6px; }
+  .hero h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.02em; color: #22243a; }
+  .hero p { margin: 0; color: #5d5a6a; max-width: 560px; }
+  @media (prefers-color-scheme: dark) { .hero { background: #ece6da; } }
+
+  .paper { background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); }
+
+  .banner { margin: -26px 0 18px; padding: 16px 18px; position: relative; z-index: 2; border-top: 6px solid var(--sun); }
+  .banner .kicker { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--tangerine); }
+  .banner .when { font-weight: 750; font-size: 1.05rem; margin: 2px 0; }
   .banner .small { font-size: .875rem; color: var(--muted); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
-  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 18px; }
+  .stat { padding: 12px 14px 16px; position: relative; overflow: hidden; }
+  .stat b { display: block; font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
   .stat span { font-size: .8rem; color: var(--muted); }
+  .stat::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
+    background: linear-gradient(var(--c1) 0 33%, var(--c2) 33% 66%, var(--c3) 66%); }
   @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 20px 0 14px; overflow-x: auto; }
-  nav.tabs button { background: none; border: 0; padding: 10px 12px; font: inherit; color: var(--muted); cursor: pointer;
-    border-bottom: 2px solid transparent; white-space: nowrap; }
-  nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+  h2.section { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 10px; }
+  .strata { display: flex; flex-direction: column; gap: 0; }
+  .stratum { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; margin-top: -4px; }
+  .stratum:first-child { margin-top: 0; }
+  .stratum .band { height: 30px; border-radius: 0 16px 16px 0; background: var(--cat); box-shadow: var(--shadow);
+    min-width: 36px; transition: transform .15s ease; position: relative; }
+  .stratum:hover .band, .stratum.active .band { transform: translateX(4px); box-shadow: var(--shadow-lift); }
+  .stratum .lbl { font-size: .85rem; white-space: nowrap; }
+  .stratum .lbl b { font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .stratum.active .lbl { font-weight: 700; }
+
+  nav.tabs { display: flex; gap: 6px; margin: 24px 0 14px; overflow-x: auto; padding: 4px 2px 8px; }
+  nav.tabs button { background: var(--gray-soft); border: 0; padding: 8px 14px; font: inherit; font-size: .9rem; color: var(--muted);
+    cursor: pointer; border-radius: 999px; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .filters input, .filters select { font: inherit; font-size: .9rem; padding: 8px 10px; border: 1px solid var(--line);
-    border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .filters input, .filters select { font: inherit; font-size: .9rem; padding: 9px 12px; border: 0; border-radius: 10px;
+    background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
   .filters input { flex: 1 1 220px; }
-  .count { font-size: .85rem; color: var(--muted); margin: 0 0 8px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
-  .card summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: start; }
+  .count { font-size: .85rem; color: var(--muted); margin: 0 0 10px; }
+
+  .card { margin-bottom: 12px; position: relative; overflow: hidden; transition: box-shadow .15s ease, transform .15s ease; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--cat, var(--slate)); }
+  .card:hover, .card[open] { box-shadow: var(--shadow-lift); }
+  .card summary { list-style: none; cursor: pointer; padding: 14px 16px 14px 20px; display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: start; }
   .card summary::-webkit-details-marker { display: none; }
-  .num { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .title { font-weight: 600; }
+  .num { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { font-weight: 650; }
   .meta { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 6px; font-size: .8rem; color: var(--muted); align-items: center; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--gray-soft); color: var(--ink); white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; background: var(--gray-soft); color: var(--ink); white-space: nowrap; }
   .pill.pass { background: var(--pass-soft); color: var(--pass); }
   .pill.fail { background: var(--fail-soft); color: var(--fail); }
-  .pill.direct { background: var(--direct-soft); color: var(--direct); }
+  .pill.direct { background: var(--rose); color: #fff; }
+  .pill.cat { background: var(--cat); color: var(--cat-ink, #fff); }
   .tally { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--muted); text-align: right; white-space: nowrap; }
-  .detail { padding: 0 14px 14px 82px; font-size: .9rem; }
-  @media (max-width: 560px) { .detail { padding-left: 14px; } .card summary { grid-template-columns: 44px 1fr auto; } }
+  .detail { padding: 0 16px 16px 88px; font-size: .9rem; }
+  @media (max-width: 560px) { .detail { padding-left: 20px; } .card summary { grid-template-columns: 44px 1fr auto; } }
   .note { color: var(--muted); margin: 0 0 10px; }
   .votes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
   .vote { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--gray-soft); font-size: .85rem; }
   .vote.Yes { background: var(--pass-soft); } .vote.No { background: var(--fail-soft); } .vote.Abstain { background: var(--abst-soft); }
-  .vote b { font-weight: 600; }
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: .9rem; }
+  .vote b { font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .tablewrap { overflow-x: auto; padding: 4px 0; }
+  .tablewrap .paper { overflow: hidden; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--gray-soft); }
+  th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--gray-soft); }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .scroll { overflow-x: auto; }
-  .prose { max-width: 680px; }
+  .prose { max-width: 680px; padding: 6px 22px 18px; }
   .prose h3 { margin: 20px 0 6px; font-size: 1.05rem; }
   .prose dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
-  .prose dt { font-weight: 600; }
+  .prose dt { font-weight: 700; }
   .prose dd { margin: 0; color: var(--muted); }
-  footer { margin-top: 32px; font-size: .8rem; color: var(--muted); }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--cat); margin-right: 6px; vertical-align: -1px; box-shadow: var(--shadow); }
+  footer { margin-top: 36px; font-size: .8rem; color: var(--muted); }
   .hidden { display: none; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="hero">
+  <div class="wrap">
     <h1>CEC District 2 Resolution Tracker</h1>
     <p>What Manhattan's District 2 Community Education Council votes on, and what it means for K–5 and Gifted &amp; Talented families.</p>
-  </header>
-
-  <section class="banner" id="banner" aria-live="polite"></section>
+  </div>
+  <svg id="layers" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+</header>
+<div class="wrap">
+  <section class="banner paper" id="banner" aria-live="polite"></section>
   <section class="stats" id="stats"></section>
+
+  <h2 class="section">Resolutions by topic · tap a layer to filter</h2>
+  <div class="strata" id="strata"></div>
 
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="resolutions">Resolutions</button>
@@ -109,10 +150,10 @@
 
   <section id="tab-members" class="hidden">
     <p class="note">Vote counts cover resolutions where member-by-member votes are posted. Members are elected district-wide and don't represent a single school.</p>
-    <div class="scroll"><table id="members"></table></div>
+    <div class="tablewrap"><div class="paper"><table id="members"></table></div></div>
   </section>
 
-  <section id="tab-about" class="hidden prose">
+  <section id="tab-about" class="hidden prose paper">
     <h3>What this is</h3>
     <p>A parent-maintained summary of resolutions passed or considered by Community Education Council District 2 during the 2025–2027 term. It is not an official record. Check the council's own minutes and voting results for anything you plan to cite.</p>
     <h3>How a resolution passes</h3>
@@ -125,12 +166,12 @@
     </dl>
     <h3>Categories</h3>
     <dl>
-      <dt>Admissions &amp; Enrollment</dt><dd>G&amp;T, SHSAT and testing, school expansions</dd>
-      <dt>Academics &amp; Programs</dt><dd>Curriculum, literacy, special education programs</dd>
-      <dt>Equity &amp; Inclusion</dt><dd>Gender &amp; LGBTQ+, immigration, disability, housing, bias</dd>
-      <dt>Health &amp; Safety</dt><dd>Phones &amp; screens, school safety, health, counseling</dd>
-      <dt>Operations &amp; Facilities</dt><dd>Buildings &amp; siting, class size, transportation, budget, afterschool</dd>
-      <dt>Governance &amp; Admin</dt><dd>Council procedures, parent voice, data &amp; privacy</dd>
+      <dt><span class="swatch" style="--cat: var(--plum)"></span>Admissions &amp; Enrollment</dt><dd>G&amp;T, SHSAT and testing, school expansions</dd>
+      <dt><span class="swatch" style="--cat: var(--sky)"></span>Academics &amp; Programs</dt><dd>Curriculum, literacy, special education programs</dd>
+      <dt><span class="swatch" style="--cat: var(--tangerine)"></span>Equity &amp; Inclusion</dt><dd>Gender &amp; LGBTQ+, immigration, disability, housing, bias</dd>
+      <dt><span class="swatch" style="--cat: var(--lime)"></span>Health &amp; Safety</dt><dd>Phones &amp; screens, school safety, health, counseling</dd>
+      <dt><span class="swatch" style="--cat: var(--sun)"></span>Operations &amp; Facilities</dt><dd>Buildings &amp; siting, class size, transportation, budget, afterschool</dd>
+      <dt><span class="swatch" style="--cat: var(--slate)"></span>Governance &amp; Admin</dt><dd>Council procedures, parent voice, data &amp; privacy</dd>
     </dl>
     <h3>Seats</h3>
     <p>12 voting members: 10 elected parents (including the English Language Learner, IEP and District 75 reps) and 2 Borough President appointees, who don't have to be parents. The council's site doesn't say which members are appointees. Two high school students serve as non-voting members.</p>
@@ -183,6 +224,46 @@
     return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
+  // Category colors, drawn from the paper palette.
+  const CAT = {
+    "Admissions & Enrollment": ["var(--plum)", "#fff"],
+    "Academics & Programs": ["var(--sky)", "#12233a"],
+    "Equity & Inclusion": ["var(--tangerine)", "#2a1406"],
+    "Health & Safety": ["var(--lime)", "#1e2408"],
+    "Operations & Facilities": ["var(--sun)", "#2b2203"],
+    "Governance & Admin": ["var(--slate)", "#fff"]
+  };
+  const catColor = c => (CAT[c] || ["var(--slate)", "#fff"]);
+
+  // Layered paper landscape for the header: original wavy bands, cream at top to navy at the base.
+  function drawLayers() {
+    const svg = document.getElementById("layers");
+    const colors = ["#efe7d8", "#f1d6cf", "#cfe0e6", "#f3c623", "#6fa6d6", "#ef7f2a", "#e2508a",
+                    "#a7b83c", "#d6362c", "#8a6a9c", "#8a8fa0", "#34437a", "#1d2030"];
+    const ns = "http://www.w3.org/2000/svg";
+    const defs = document.createElementNS(ns, "defs");
+    defs.innerHTML = '<filter id="lift" x="-5%" y="-30%" width="110%" height="160%">' +
+      '<feDropShadow dx="0" dy="-2" stdDeviation="2.2" flood-color="#3a2a14" flood-opacity="0.28"/></filter>';
+    svg.append(defs);
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    colors.forEach((col, i) => {
+      const base = 14 + i * 10.5;
+      const a1 = 6 + rand() * 10, a2 = 3 + rand() * 7, f1 = 1.2 + rand() * 1.6, f2 = 3 + rand() * 3, ph = rand() * 6.28;
+      let d = `M0 150 L0 ${base}`;
+      for (let x = 0; x <= 1200; x += 20) {
+        const t = x / 1200 * Math.PI * 2;
+        const y = base + Math.sin(t * f1 + ph) * a1 + Math.sin(t * f2 + ph * 2) * a2 - (x > 650 && x < 950 ? (1 - Math.abs(x - 800) / 150) * (24 - i * 1.6) : 0);
+        d += ` L${x} ${y.toFixed(1)}`;
+      }
+      d += " L1200 150 Z";
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d); path.setAttribute("fill", col); path.setAttribute("filter", "url(#lift)");
+      svg.append(path);
+    });
+  }
+  drawLayers();
+
   function resultClass(r) { return r.startsWith("Passed") ? "pass" : r.startsWith("Failed") ? "fail" : ""; }
 
   Promise.all([
@@ -214,8 +295,34 @@
     const failed = resolutions.filter(r => r.result.startsWith("Failed")).length;
     const direct = resolutions.filter(r => r.k5_gt_impact === "Direct").length;
     const stats = document.getElementById("stats");
-    [[resolutions.length, "resolutions tracked"], [passed, "passed"], [failed, "failed"], [direct, "directly affect K–5 / G&T"]]
-      .forEach(([n, l]) => stats.append(el("div", { class: "stat" }, el("b", { text: String(n) }), el("span", { text: l }))));
+    [[resolutions.length, "resolutions tracked", ["--cream", "--blush", "--mist"]],
+     [passed, "passed", ["--lime", "--sky", "--mist"]],
+     [failed, "failed", ["--poppy", "--tangerine", "--sun"]],
+     [direct, "directly affect K–5 / G&T", ["--rose", "--plum", "--navy"]]]
+      .forEach(([n, l, c]) => {
+        const s = el("div", { class: "stat paper" }, el("b", { text: String(n) }), el("span", { text: l }));
+        s.style.setProperty("--c1", `var(${c[0]})`); s.style.setProperty("--c2", `var(${c[1]})`); s.style.setProperty("--c3", `var(${c[2]})`);
+        stats.append(s);
+      });
+
+    // Category strata: one paper strip per category, length by count. Tapping filters the list.
+    const strata = document.getElementById("strata");
+    const byCat = Object.keys(CAT).map(c => [c, resolutions.filter(r => r.category === c).length]).filter(x => x[1]);
+    const maxN = Math.max(...byCat.map(x => x[1]));
+    for (const [c, n] of byCat) {
+      const btn = el("button", { class: "stratum", type: "button", "data-cat": c, "aria-label": `${c}: ${n} resolutions. Filter list.` },
+        el("span", { class: "band" }), el("span", { class: "lbl" }, el("b", { text: String(n) }), c));
+      const band = btn.querySelector(".band");
+      band.style.setProperty("--cat", catColor(c)[0]);
+      band.style.width = `calc(${(n / maxN) * 60}% + 36px)`;
+      btn.addEventListener("click", () => {
+        const sel = document.getElementById("f-category");
+        sel.value = sel.value === c ? "" : c;
+        renderList();
+        document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      strata.append(btn);
+    }
 
     // Filters
     const uniq = key => [...new Set(resolutions.map(r => r[key]))].sort();
@@ -249,7 +356,8 @@
           el("span", { class: "meta" },
             el("span", { class: "pill " + resultClass(r.result), text: r.result }),
             r.k5_gt_impact === "Direct" ? el("span", { class: "pill direct", text: "Direct K–5 / G&T" }) : null,
-            el("span", { text: r.category + " · " + r.subcategory }),
+            el("span", { class: "pill cat", text: r.category }),
+            el("span", { text: r.subcategory }),
             el("span", { text: "· " + fmtDate(r.date) })));
         const detail = el("div", { class: "detail" });
         if (r.notes) detail.append(el("p", { class: "note", text: r.notes }));
@@ -265,9 +373,12 @@
         } else {
           detail.append(el("p", { class: "note", text: "Member-by-member votes haven't been posted for this resolution." }));
         }
-        const card = el("details", { class: "card", id: "r" + r.number }, summary, detail);
+        const card = el("details", { class: "card paper", id: "r" + r.number }, summary, detail);
+        const [cc, ci] = catColor(r.category);
+        card.style.setProperty("--cat", cc); card.style.setProperty("--cat-ink", ci);
         list.append(card);
       }
+      document.querySelectorAll(".stratum").forEach(b => b.classList.toggle("active", b.dataset.cat === fc));
       if (location.hash && /^#\d+$/.test(location.hash)) {
         const target = document.getElementById("r" + location.hash.slice(1));
         if (target) { target.open = true; target.scrollIntoView(); }
