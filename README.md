@@ -1,0 +1,44 @@
+# CEC District 2 Resolution Tracker
+
+A parent-maintained tracker of resolutions and votes by Manhattan's Community Education Council District 2 (CECD2), with a focus on what affects K–5 and Gifted & Talented families.
+
+It's a single web page (`index.html`) that reads its data from the CSV files in `data/`. To update the site, edit the data files; you don't need to touch the page.
+
+## Turn on the website (one time)
+
+1. In this repo on GitHub, go to **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to *Deploy from a branch*, pick **main** and **/ (root)**, then click **Save**.
+3. After a minute or two, the site is live at `https://amandapacchacommunity.github.io/cecd2-tracker/`.
+
+## Monthly update (about 20 minutes)
+
+After each council meeting, once the minutes are posted:
+
+1. **`data/resolutions.csv`**: add one row per new resolution. Fill in the number, date (`YYYY-MM-DD`), a plain-English title, category, subcategory, K–5 / G&T impact, result, and the yes/no/abstain/absent totals.
+2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Excused`, `Not seated` or `Not posted`.
+3. **`data/meta.json`**: update the next meeting and `last_updated`.
+
+You can edit these files right on GitHub: open the file, click the pencil icon, make the change, then click **Commit changes**. The site refreshes on its own within a few minutes.
+
+### Allowed values
+
+| Column | Values |
+|---|---|
+| `category` | Admissions & Enrollment, Academics & Programs, Equity & Inclusion, Health & Safety, Operations & Facilities, Governance & Admin |
+| `k5_gt_impact` | Direct, Indirect, None |
+| `result` | Passed, Failed, Passed (tally pending), Pending |
+
+Subcategories are free text. Reuse existing ones where they fit, for example *Gifted & Talented*, *Literacy*, *Phones & screens*, *Immigration* or *Class size*.
+
+## Handy links to share
+
+- Only resolutions that directly affect K–5 / G&T: `…/cecd2-tracker/?impact=Direct`
+- A single resolution: `…/cecd2-tracker/#309`
+
+## Sources
+
+- [cecd2.net](https://www.cecd2.net/): passed resolutions, members, voting results
+- [Council minutes, 2026–27](https://drive.google.com/drive/folders/1Nmkp57h4DTiYmljJLd9XRcPnNfSxxOXs)
+- [Meeting videos](https://www.youtube.com/CECDistrict2)
+
+This is not an official record. Check the council's own minutes and voting results before citing anything.

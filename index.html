@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEC District 2 Resolution Tracker</title>
+<meta name="description" content="A parent-maintained tracker of Community Education Council District 2 (Manhattan) resolutions and votes, with a focus on K–5 and Gifted & Talented families.">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --ink: #1d232b; --muted: #5f6b78; --line: #e4e1da;
+    --accent: #1f5d8c; --accent-soft: #e6eff6;
+    --pass: #1e7a4c; --pass-soft: #e3f3ea; --fail: #b3362f; --fail-soft: #fae6e4;
+    --abst: #9a6b00; --abst-soft: #fbf1d8; --gray-soft: #eeedea;
+    --direct: #8a2a6b; --direct-soft: #f6e5f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171b; --surface: #1c2026; --ink: #e8eaed; --muted: #9aa4af; --line: #2d333b;
+      --accent: #7db4e0; --accent-soft: #1d2d3b;
+      --pass: #6fcf9a; --pass-soft: #193226; --fail: #f08b84; --fail-soft: #3a1f1d;
+      --abst: #e5c06a; --abst-soft: #352c16; --gray-soft: #262b32;
+      --direct: #e29acb; --direct-soft: #37202f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 48px; }
+  header { padding: 28px 0 12px; }
+  header h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); }
+  .banner { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+  .banner .kicker { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+  .banner .when { font-weight: 650; margin: 2px 0; }
+  .banner .small { font-size: .875rem; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .8rem; color: var(--muted); }
+  @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 20px 0 14px; overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; padding: 10px 12px; font: inherit; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filters input, .filters select { font: inherit; font-size: .9rem; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .filters input { flex: 1 1 220px; }
+  .count { font-size: .85rem; color: var(--muted); margin: 0 0 8px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  .card summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; align-items: start; }
+  .card summary::-webkit-details-marker { display: none; }
+  .num { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { font-weight: 600; }
+  .meta { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 6px; font-size: .8rem; color: var(--muted); align-items: center; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--gray-soft); color: var(--ink); white-space: nowrap; }
+  .pill.pass { background: var(--pass-soft); color: var(--pass); }
+  .pill.fail { background: var(--fail-soft); color: var(--fail); }
+  .pill.direct { background: var(--direct-soft); color: var(--direct); }
+  .tally { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--muted); text-align: right; white-space: nowrap; }
+  .detail { padding: 0 14px 14px 82px; font-size: .9rem; }
+  @media (max-width: 560px) { .detail { padding-left: 14px; } .card summary { grid-template-columns: 44px 1fr auto; } }
+  .note { color: var(--muted); margin: 0 0 10px; }
+  .votes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .vote { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--gray-soft); font-size: .85rem; }
+  .vote.Yes { background: var(--pass-soft); } .vote.No { background: var(--fail-soft); } .vote.Abstain { background: var(--abst-soft); }
+  .vote b { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: .9rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--gray-soft); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .prose { max-width: 680px; }
+  .prose h3 { margin: 20px 0 6px; font-size: 1.05rem; }
+  .prose dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+  .prose dt { font-weight: 600; }
+  .prose dd { margin: 0; color: var(--muted); }
+  footer { margin-top: 32px; font-size: .8rem; color: var(--muted); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>CEC District 2 Resolution Tracker</h1>
+    <p>What Manhattan's District 2 Community Education Council votes on, and what it means for K–5 and Gifted &amp; Talented families.</p>
+  </header>
+
+  <section class="banner" id="banner" aria-live="polite"></section>
+  <section class="stats" id="stats"></section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="resolutions">Resolutions</button>
+    <button role="tab" aria-selected="false" data-tab="members">Members</button>
+    <button role="tab" aria-selected="false" data-tab="about">How to read this</button>
+  </nav>
+
+  <section id="tab-resolutions">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search titles and notes…" aria-label="Search">
+      <select id="f-impact" aria-label="K–5 / G&T impact"><option value="">All K–5 / G&amp;T impact</option></select>
+      <select id="f-category" aria-label="Category"><option value="">All categories</option></select>
+      <select id="f-result" aria-label="Result"><option value="">All results</option></select>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-members" class="hidden">
+    <p class="note">Vote counts cover resolutions where member-by-member votes are posted. Members are elected district-wide and don't represent a single school.</p>
+    <div class="scroll"><table id="members"></table></div>
+  </section>
+
+  <section id="tab-about" class="hidden prose">
+    <h3>What this is</h3>
+    <p>A parent-maintained summary of resolutions passed or considered by Community Education Council District 2 during the 2025–2027 term. It is not an official record. Check the council's own minutes and voting results for anything you plan to cite.</p>
+    <h3>How a resolution passes</h3>
+    <p>It takes <strong>7 yes votes</strong>, a majority of the 12 voting seats, not just more yes than no. That's why some 6–0 and 6–5 votes failed.</p>
+    <h3>K–5 / G&amp;T impact</h3>
+    <dl>
+      <dt>Direct</dt><dd>Changes something in elementary or G&amp;T classrooms, programs, admissions or school buildings.</dd>
+      <dt>Indirect</dt><dd>District- or citywide policy that reaches elementary families, but not specifically.</dd>
+      <dt>None</dt><dd>Middle school, high school or council procedures only.</dd>
+    </dl>
+    <h3>Categories</h3>
+    <dl>
+      <dt>Admissions &amp; Enrollment</dt><dd>G&amp;T, SHSAT and testing, school expansions</dd>
+      <dt>Academics &amp; Programs</dt><dd>Curriculum, literacy, special education programs</dd>
+      <dt>Equity &amp; Inclusion</dt><dd>Gender &amp; LGBTQ+, immigration, disability, housing, bias</dd>
+      <dt>Health &amp; Safety</dt><dd>Phones &amp; screens, school safety, health, counseling</dd>
+      <dt>Operations &amp; Facilities</dt><dd>Buildings &amp; siting, class size, transportation, budget, afterschool</dd>
+      <dt>Governance &amp; Admin</dt><dd>Council procedures, parent voice, data &amp; privacy</dd>
+    </dl>
+    <h3>Seats</h3>
+    <p>12 voting members: 10 elected parents (including the English Language Learner, IEP and District 75 reps) and 2 Borough President appointees, who don't have to be parents. The council's site doesn't say which members are appointees. Two high school students serve as non-voting members.</p>
+    <h3>Gaps in the data</h3>
+    <p>Member-by-member votes come from the council's 2025–26 tally sheet. For #305–#309 only totals were available in the minutes. Totals for #310–#313 will be added once the November 2026 minutes are posted.</p>
+    <h3>Sources</h3>
+    <ul id="links"></ul>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Minimal CSV parser that handles quoted fields, commas and newlines inside quotes.
+  function parseCSV(text) {
+    const rows = []; let row = []; let field = ""; let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; } }
+        else { field += c; }
+      } else if (c === '"') { inQuotes = true; }
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      } else { field += c; }
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    const head = rows.shift();
+    return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+  }
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  }
+
+  function fmtDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function resultClass(r) { return r.startsWith("Passed") ? "pass" : r.startsWith("Failed") ? "fail" : ""; }
+
+  Promise.all([
+    fetch("data/resolutions.csv").then(r => r.text()),
+    fetch("data/votes.csv").then(r => r.text()),
+    fetch("data/members.csv").then(r => r.text()),
+    fetch("data/meta.json").then(r => r.json())
+  ]).then(([resText, voteText, memText, meta]) => {
+    const resolutions = parseCSV(resText).sort((a, b) => Number(b.number) - Number(a.number));
+    const votes = Object.fromEntries(parseCSV(voteText).map(v => [v.number, v]));
+    const members = parseCSV(memText);
+    const memberKeys = members.map(m => m.key);
+
+    // Banner
+    const nm = meta.next_meeting;
+    const banner = document.getElementById("banner");
+    banner.append(
+      el("div", { class: "kicker", text: "Next meeting" }),
+      el("div", { class: "when", text: nm.date }),
+      el("div", { text: nm.label + " · " + nm.place }),
+      el("div", { class: "small" },
+        el("a", { href: nm.zoom, text: "Join on Zoom" }), " · ",
+        el("a", { href: meta.speaker_signup, text: "Sign up to speak" }),
+        nm.note ? el("div", { text: nm.note }) : null)
+    );
+
+    // Stats
+    const passed = resolutions.filter(r => r.result.startsWith("Passed")).length;
+    const failed = resolutions.filter(r => r.result.startsWith("Failed")).length;
+    const direct = resolutions.filter(r => r.k5_gt_impact === "Direct").length;
+    const stats = document.getElementById("stats");
+    [[resolutions.length, "resolutions tracked"], [passed, "passed"], [failed, "failed"], [direct, "directly affect K–5 / G&T"]]
+      .forEach(([n, l]) => stats.append(el("div", { class: "stat" }, el("b", { text: String(n) }), el("span", { text: l }))));
+
+    // Filters
+    const uniq = key => [...new Set(resolutions.map(r => r[key]))].sort();
+    const fill = (id, vals) => { const s = document.getElementById(id); vals.forEach(v => s.append(el("option", { value: v, text: v }))); };
+    fill("f-impact", ["Direct", "Indirect", "None"]);
+    fill("f-category", uniq("category"));
+    fill("f-result", uniq("result"));
+
+    // Allow links like ?impact=Direct or #309
+    const params = new URLSearchParams(location.search);
+    if (params.get("impact")) document.getElementById("f-impact").value = params.get("impact");
+    if (params.get("category")) document.getElementById("f-category").value = params.get("category");
+
+    const list = document.getElementById("list");
+    function renderList() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const fi = document.getElementById("f-impact").value;
+      const fc = document.getElementById("f-category").value;
+      const fr = document.getElementById("f-result").value;
+      const shown = resolutions.filter(r =>
+        (!fi || r.k5_gt_impact === fi) && (!fc || r.category === fc) && (!fr || r.result === fr) &&
+        (!q || (r.number + " " + r.title + " " + r.notes + " " + r.subcategory).toLowerCase().includes(q)));
+      list.replaceChildren();
+      document.getElementById("count").textContent = shown.length + " of " + resolutions.length + " resolutions";
+      for (const r of shown) {
+        const tally = r.yes !== "" ? `${r.yes}–${r.no}–${r.abstain}` : "tally pending";
+        const summary = el("summary", {},
+          el("span", { class: "num", text: "#" + r.number }),
+          el("span", { class: "title", text: r.title }),
+          el("span", { class: "tally", title: "Yes–No–Abstain", text: tally }),
+          el("span", { class: "meta" },
+            el("span", { class: "pill " + resultClass(r.result), text: r.result }),
+            r.k5_gt_impact === "Direct" ? el("span", { class: "pill direct", text: "Direct K–5 / G&T" }) : null,
+            el("span", { text: r.category + " · " + r.subcategory }),
+            el("span", { text: "· " + fmtDate(r.date) })));
+        const detail = el("div", { class: "detail" });
+        if (r.notes) detail.append(el("p", { class: "note", text: r.notes }));
+        detail.append(el("p", { class: "note", text: `Yes ${r.yes || "–"} · No ${r.no || "–"} · Abstain ${r.abstain || "–"} · Absent/excused ${r.absent || "–"} · K–5 / G&T impact: ${r.k5_gt_impact}` }));
+        const v = votes[r.number];
+        if (v && memberKeys.some(k => v[k] && v[k] !== "Not posted")) {
+          const grid = el("div", { class: "votes" });
+          for (const m of members) {
+            const val = v[m.key] || "";
+            grid.append(el("div", { class: "vote " + val.replace(/\s/g, "") }, el("span", { text: m.name }), el("b", { text: val })));
+          }
+          detail.append(grid);
+        } else {
+          detail.append(el("p", { class: "note", text: "Member-by-member votes haven't been posted for this resolution." }));
+        }
+        const card = el("details", { class: "card", id: "r" + r.number }, summary, detail);
+        list.append(card);
+      }
+      if (location.hash && /^#\d+$/.test(location.hash)) {
+        const target = document.getElementById("r" + location.hash.slice(1));
+        if (target) { target.open = true; target.scrollIntoView(); }
+      }
+    }
+    ["q", "f-impact", "f-category", "f-result"].forEach(id => document.getElementById(id).addEventListener("input", renderList));
+    renderList();
+
+    // Members table
+    const table = document.getElementById("members");
+    const thead = el("tr", {}, ...["Member", "Role", "Seat", "Committees", "Yes", "No", "Abstain", "Excused"].map(h => el("th", { text: h })));
+    table.append(el("thead", {}, thead));
+    const tbody = el("tbody");
+    for (const m of members) {
+      const counts = { Yes: 0, No: 0, Abstain: 0, Excused: 0 };
+      for (const v of Object.values(votes)) if (counts[v[m.key]] !== undefined) counts[v[m.key]]++;
+      tbody.append(el("tr", {},
+        el("td", {}, el("strong", { text: m.name }), m.notes ? el("div", { class: "note", text: m.notes }) : null),
+        el("td", { text: m.officer_role }), el("td", { text: m.seat }), el("td", { text: m.committees || "—" }),
+        el("td", { class: "n", text: String(counts.Yes) }), el("td", { class: "n", text: String(counts.No) }),
+        el("td", { class: "n", text: String(counts.Abstain) }), el("td", { class: "n", text: String(counts.Excused) })));
+    }
+    table.append(tbody);
+
+    // Links + footer
+    const links = document.getElementById("links");
+    meta.links.forEach(l => links.append(el("li", {}, el("a", { href: l.url, text: l.label }))));
+    document.getElementById("footer").textContent =
+      "Maintained by parent volunteers. Last updated " + fmtDate(meta.last_updated) + ". Not affiliated with NYC Public Schools or CECD2.";
+  }).catch(err => {
+    document.getElementById("list").textContent = "Couldn't load the tracker data. If you opened this file directly, view it through GitHub Pages or a local web server instead.";
+    console.error(err);
+  });
+
+  // Tabs
+  document.querySelectorAll("nav.tabs button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+    ["resolutions", "members", "about"].forEach(t =>
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+  }));
+})();
+</script>
+</body>
+</html>
