@@ -157,12 +157,23 @@
   .chart .axis { stroke: var(--line); }
   .chart .hair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
   .chart .hit { fill: transparent; cursor: pointer; }
+  .chart .hit:focus { outline: none; }
+  .chart .hit:focus-visible { stroke: var(--ink); stroke-width: 2; }
   .tableview { margin-top: 8px; font-size: .85rem; }
   .tableview summary { cursor: pointer; color: var(--muted); }
   .tableview table { margin-top: 8px; }
   .tableview td, .tableview th { padding: 6px 8px; }
   .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--paper); color: var(--ink); border-radius: 10px;
-    box-shadow: var(--shadow-lift); padding: 8px 10px; font-size: .8rem; max-width: 260px; line-height: 1.35; }
+    box-shadow: var(--shadow-lift); padding: 10px 12px; font-size: .8rem; max-width: 310px; line-height: 1.4; }
+  .tip .t-title { font-weight: 650; margin: 2px 0 6px; }
+  .tip .t-meta { color: var(--muted); }
+  .tip .t-sec { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); }
+  .tip .t-k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+  .tip .t-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .7rem; font-weight: 700; margin-right: 4px; }
+  .tip .t-pass { background: var(--pass-soft); color: var(--pass); } .tip .t-fail { background: var(--fail-soft); color: var(--fail); }
+  .tip .t-dir { background: var(--nys-blue); color: #fff; }
+  .tip .t-hint { color: var(--muted); font-size: .72rem; margin-top: 6px; }
+  .tip ul { margin: 2px 0 0; padding-left: 16px; } .tip li { margin: 1px 0; }
   .tip b { display: block; margin-bottom: 2px; }
   .tip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
   .tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
@@ -487,7 +498,7 @@
     }
     ["q", "f-impact", "f-category", "f-result"].forEach(id => document.getElementById(id).addEventListener("input", renderList));
     renderList();
-    window.renderTrends && window.renderTrends(resolutions, catColor);
+    window.renderTrends && window.renderTrends(resolutions, catColor, votes, members);
 
     // Members table
     const table = document.getElementById("members");

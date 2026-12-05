@@ -10,7 +10,7 @@
                   "Health & Safety": "Health & Safety", "Operations & Facilities": "Operations",
                   "Governance & Admin": "Governance", "Admissions & Enrollment": "Admissions" };
 
-  let R = [], catColor, mode = "cumulative";
+  let R = [], catColor, mode = "cumulative", VOTES = {}, MEMBERS = [];
 
   function s(tag, attrs, parent) {
     const n = document.createElementNS(NS, tag);
@@ -44,6 +44,18 @@
   const hideTip = () => { tip().hidden = true; };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // Mouse: click opens. Touch: first tap shows the details, a second tap on the same dot opens it.
+  let armed = null;
+  function tapOpen(hit, n, show) {
+    hit.addEventListener("pointerup", e => {
+      if (e.pointerType === "mouse" || armed === n) { armed = null; openResolution(n); }
+      else { armed = n; show(e); }
+    });
+  }
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" && !(e.target.classList && e.target.classList.contains("hit"))) { armed = null; hideTip(); }
+  });
+
   function openResolution(n) {
     hideTip();
     document.querySelector('nav.tabs button[data-tab="resolutions"]').click();
@@ -54,6 +66,42 @@
       card = document.getElementById("r" + n);
     }
     if (card) { card.open = true; card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  }
+
+  const fullDate = d => { const [y, mo, da] = d.split("-").map(Number);
+    return new Date(y, mo - 1, da).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
+  const ord = n => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+
+  // Rich detail for one resolution, used by every chart's tooltip.
+  function detail(r, extra) {
+    const pend = pending(r), ok = passed(r);
+    const pill = `<span class="t-pill ${ok ? "t-pass" : "t-fail"}">${esc(r.result)}</span>` +
+      (r.k5_gt_impact === "Direct" ? `<span class="t-pill t-dir">Direct K–5 / G&amp;T</span>` : "");
+    let out = `<div class="t-meta">#${r.number} · ${fullDate(r.date)}</div><div class="t-title">${esc(r.title)}</div>${pill}`;
+    out += `<div class="t-meta" style="margin-top:6px"><i class="sw" style="--cat:${catColor(r.category)[0]}"></i> ${esc(r.category)} › ${esc(r.subcategory)} · K–5 / G&amp;T impact: ${esc(r.k5_gt_impact)}</div>`;
+    if (!pend) {
+      const yes = Number(r.yes), gap = yes - 7;
+      const margin = gap >= 0 ? (gap === 0 ? "Passed with exactly the 7 votes needed" : `Passed with ${gap} vote${gap > 1 ? "s" : ""} to spare`)
+                              : `Fell ${-gap} vote${gap < -1 ? "s" : ""} short of the 7 needed`;
+      out += `<div class="t-sec"><div class="t-k">Vote</div>Yes ${r.yes} · No ${r.no} · Abstain ${r.abstain} · Absent ${r.absent}<div class="t-meta">${margin}${Number(r.no) + Number(r.abstain) === 0 ? " · no dissent" : ""}</div>`;
+      const v = VOTES[r.number];
+      if (v && MEMBERS.some(m => v[m.key] && v[m.key] !== "Not posted")) {
+        const who = kind => MEMBERS.filter(m => v[m.key] === kind).map(m => esc(m.key));
+        const no = who("No"), ab = who("Abstain");
+        if (no.length) out += `<div>No: ${no.join(", ")}</div>`;
+        if (ab.length) out += `<div>Abstained: ${ab.join(", ")}</div>`;
+        if (!no.length && !ab.length) out += `<div class="t-meta">Every member present voted yes.</div>`;
+      } else {
+        out += `<div class="t-meta">Member-by-member votes not posted yet.</div>`;
+      }
+      out += `</div>`;
+    } else {
+      out += `<div class="t-sec"><div class="t-k">Vote</div><span class="t-meta">Tally pending: it will be in the November minutes.</span></div>`;
+    }
+    if (extra) out += `<div class="t-sec">${extra}</div>`;
+    if (r.notes) out += `<div class="t-sec t-meta">${esc(r.notes)}</div>`;
+    out += `<div class="t-hint">Click, or tap again, to open this resolution</div>`;
+    return out;
   }
 
   // ---------- chart 1: topics over the term ----------
@@ -128,15 +176,30 @@
       const i = Math.max(0, Math.min(months.length - 1, Math.round((px - m.l - pad) / (W - m.l - m.r - 2 * pad) * (months.length - 1))));
       hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("visibility", "visible");
       const voted = R.filter(r => monthKey(r.date) === months[i]);
-      const rows = ORDER.filter(c => data[i][c]).slice().reverse().map(c =>
-        `<div class="row"><span><i class="sw" style="--cat:${catColor(c)[0]}"></i>${SHORT[c]}</span><span>${data[i][c]}</span></div>`).join("");
-      const head = mode === "cumulative" ? `${monthLabel(months[i])} · ${totals[i]} so far` : `${monthLabel(months[i])} · ${totals[i]} voted`;
-      const v = voted.length ? `<div style="margin-top:6px;color:var(--muted)">This month: ${voted.map(r => "#" + r.number).join(", ")}</div>` : `<div style="margin-top:6px;color:var(--muted)">No votes this month</div>`;
-      showTip(`<b>${head}</b>${rows || ""}${v}`, ev.clientX, ev.clientY);
+      const [yy, mm] = months[i].split("-").map(Number);
+      const monthName = new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const rows = ORDER.filter(c => data[i][c]).slice().reverse().map(c => {
+        const added = per[i][c];
+        const delta = mode === "cumulative" && added ? ` <span class="t-meta">(+${added})</span>` : "";
+        return `<div class="row"><span><i class="sw" style="--cat:${catColor(c)[0]}"></i>${SHORT[c]}</span><span>${data[i][c]}${delta}</span></div>`;
+      }).join("");
+      let html = `<b>${monthName}</b>`;
+      html += mode === "cumulative" ? `<div class="t-meta">${totals[i]} resolutions so far this term</div>` : "";
+      if (voted.length) {
+        const dates = [...new Set(voted.map(r => fullDate(r.date)))].join(" and ");
+        const np = voted.filter(passed).length, nf = voted.length - np;
+        html += `<div class="t-sec"><div class="t-k">Meeting: ${dates}</div>${voted.length} vote${voted.length > 1 ? "s" : ""} · ${np} passed${nf ? ` · ${nf} failed` : ""}<ul>` +
+          voted.map(r => `<li><b style="display:inline">#${r.number}</b> ${esc(r.title.length > 58 ? r.title.slice(0, 56) + "…" : r.title)} <span class="t-pill ${passed(r) ? "t-pass" : "t-fail"}">${passed(r) ? (pending(r) ? "Passed*" : "Passed " + r.yes + "–" + r.no) : "Failed " + r.yes + "–" + r.no}</span></li>`).join("") +
+          `</ul>${voted.some(pending) ? '<div class="t-meta">* tally pending</div>' : ""}</div>`;
+      } else {
+        html += `<div class="t-sec t-meta">No resolutions voted on this month.</div>`;
+      }
+      if (rows) html += `<div class="t-sec"><div class="t-k">${mode === "cumulative" ? "Running total by topic" : "By topic this month"}</div>${rows}</div>`;
+      showTip(html, ev.clientX, ev.clientY);
     }
     hit.addEventListener("pointermove", move);
     hit.addEventListener("pointerdown", move);
-    hit.addEventListener("pointerleave", () => { hair.setAttribute("visibility", "hidden"); hideTip(); });
+    hit.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; hair.setAttribute("visibility", "hidden"); hideTip(); });
 
     // legend + table view
     const lg = document.getElementById("topics-legend"); lg.replaceChildren();
@@ -181,11 +244,11 @@
       const ok = passed(r);
       const dot = s("circle", { cx, cy, r: 5.5, fill: ok ? "var(--good)" : surface, stroke: ok ? surface : "var(--critical)", "stroke-width": ok ? 2 : 2.5 }, svg);
       const hit = s("circle", { cx, cy, r: 8.5, class: "hit", tabindex: 0, role: "button", "aria-label": `#${r.number}: ${r.title}. ${r.yes} yes, ${r.no} no, ${r.abstain} abstain. ${r.result}.` }, svg);
-      const html = `<b>#${r.number} · ${ok ? "Passed" : "Failed"} ${r.yes}–${r.no}–${r.abstain}</b>${esc(r.title)}`;
+      const html = detail(r);
       hit.addEventListener("pointerenter", e => { dot.setAttribute("r", 7); showTip(html, e.clientX, e.clientY); });
       hit.addEventListener("pointermove", e => showTip(html, e.clientX, e.clientY));
-      hit.addEventListener("pointerleave", () => { dot.setAttribute("r", 5.5); hideTip(); });
-      hit.addEventListener("click", () => openResolution(r.number));
+      hit.addEventListener("pointerleave", e => { dot.setAttribute("r", 5.5); if (e.pointerType === "mouse") hideTip(); });
+      tapOpen(hit, r.number, e => { dot.setAttribute("r", 7); showTip(html, e.clientX, e.clientY); });
       hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openResolution(r.number); } });
     });
   }
@@ -220,12 +283,20 @@
         const dot = s("circle", { cx: xs[j], cy, r: 7, fill: ok ? color : surface, stroke: ok ? surface : color, "stroke-width": ok ? 2 : 3, opacity: pend ? 0.55 : 1 }, svg);
         if (j === 0 || xs[j] - lastLabelX >= 30) { s("text", { x: xs[j], y: cy + 20, "text-anchor": "middle" }, svg).textContent = "#" + r.number; lastLabelX = xs[j]; }
         const hit = s("circle", { cx: xs[j], cy, r: 14, class: "hit", tabindex: 0, role: "button", "aria-label": `${sub}: #${r.number}, ${r.result}` }, svg);
-        const tally = pend ? "tally pending" : `${r.yes}–${r.no}–${r.abstain}`;
-        const html = `<b>#${r.number} · ${esc(r.result)} · ${tally}</b>${esc(r.title)}<div style="margin-top:4px;color:var(--muted)">${monthLabel(monthKey(r.date))}</div>`;
+        let extra = `<div class="t-k">${esc(sub)} thread</div>${ord(j + 1)} of ${rs.length} votes on this topic`;
+        if (j > 0) {
+          const prev = rs[j - 1];
+          const days = Math.round((new Date(r.date) - new Date(prev.date)) / 86400000);
+          const gap = days < 60 ? `${Math.round(days / 7)} weeks` : `${Math.round(days / 30.4)} months`;
+          const change = !passed(prev) && passed(r) ? " · passed this time after failing" : passed(prev) && !passed(r) ? " · failed this time" : "";
+          extra += `<div class="t-meta">${gap} after #${prev.number} (${esc(prev.result.replace(" (tally pending)", ""))}${prev.yes !== "" ? " " + prev.yes + "–" + prev.no : ""})${change}</div>`;
+        }
+        if (j < rs.length - 1) extra += `<div class="t-meta">Next: #${rs[j + 1].number}, ${monthLabel(monthKey(rs[j + 1].date))}</div>`;
+        const html = detail(r, extra);
         hit.addEventListener("pointerenter", e => { dot.setAttribute("r", 9); showTip(html, e.clientX, e.clientY); });
         hit.addEventListener("pointermove", e => showTip(html, e.clientX, e.clientY));
-        hit.addEventListener("pointerleave", () => { dot.setAttribute("r", 7); hideTip(); });
-        hit.addEventListener("click", () => openResolution(r.number));
+        hit.addEventListener("pointerleave", e => { dot.setAttribute("r", 7); if (e.pointerType === "mouse") hideTip(); });
+        tapOpen(hit, r.number, e => { dot.setAttribute("r", 9); showTip(html, e.clientX, e.clientY); });
         hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openResolution(r.number); } });
       });
     });
@@ -252,7 +323,8 @@
     drawTopics(); drawMargins(); drawThreads();
   }
 
-  window.renderTrends = function (resolutions, cc) {
+  window.renderTrends = function (resolutions, cc, votes, members) {
+    VOTES = votes || {}; MEMBERS = members || [];
     R = resolutions.slice().sort((a, b) => a.date.localeCompare(b.date) || Number(a.number) - Number(b.number));
     catColor = cc; lede();
     document.querySelectorAll('#tab-trends .seg button').forEach(b => b.addEventListener("click", () => {
