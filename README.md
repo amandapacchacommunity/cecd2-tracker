@@ -18,6 +18,8 @@ After each council meeting, once the minutes are posted:
 2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Excused`, `Not seated` or `Not posted`.
 3. **`data/meta.json`**: update the next meeting and `last_updated`.
 
+The Trends tab (topics over time, vote margins and topic threads) updates on its own from these same files. A subcategory shows up as a "thread" once it has two or more resolutions.
+
 You can edit these files right on GitHub: open the file, click the pencil icon, make the change, then click **Commit changes**. The site refreshes on its own within a few minutes.
 
 ### Allowed values

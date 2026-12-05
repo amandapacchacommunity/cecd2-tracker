@@ -14,6 +14,9 @@
     --slate: #8a8fa0; --navy: #34437a; --night: #1d2030;
     /* Flag references: NYC (blue, white, orange) and New York State (navy, gold). */
     --nyc-blue: #0f3c8a; --nyc-orange: #f26a1b; --nys-blue: #14285a; --nys-gold: #f2b134;
+    /* Topic colors: validated for colorblind separation (light + dark). Fixed order, never cycled. */
+    --c-acad: #2f7fd6; --c-equity: #ef6f2a; --c-health: #14a487; --c-ops: #e9a300; --c-gov: #e4609a; --c-adm: #7552d6;
+    --good: #2f7d4f; --critical: #c0392f;
     --pass: #2f7d4f; --pass-soft: #e2f0e4; --fail: #c0392f; --fail-soft: #f9e1dd;
     --abst: #8a6400; --abst-soft: #fbefcf; --gray-soft: #efeae0;
     --shadow: 0 1px 0 rgba(80,60,30,.05), 0 2px 3px rgba(80,60,30,.08), 0 10px 18px -10px rgba(80,60,30,.28);
@@ -24,6 +27,8 @@
       --bg: #1a1c28; --paper: #242737; --ink: #ecebf2; --muted: #a3a2b4; --line: #34374a;
       --pass: #7fd3a0; --pass-soft: #1f3528; --fail: #f2948b; --fail-soft: #3d2222;
       --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #2e3143;
+      --c-acad: #3a8ae0; --c-equity: #e8682a; --c-health: #12a183; --c-ops: #d28e05; --c-gov: #e4609a; --c-adm: #9277ea;
+      --good: #6fcf9a; --critical: #f2948b;
       --shadow: 0 1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.30), 0 10px 18px -10px rgba(0,0,0,.6);
       --shadow-lift: 0 1px 0 rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.35), 0 16px 26px -12px rgba(0,0,0,.7);
     }
@@ -102,7 +107,8 @@
   .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; background: var(--gray-soft); color: var(--ink); white-space: nowrap; }
   .pill.pass { background: var(--pass-soft); color: var(--pass); }
   .pill.fail { background: var(--fail-soft); color: var(--fail); }
-  .pill.direct { background: var(--rose); color: #fff; }
+  .pill.direct { background: var(--nys-blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { .pill.direct { background: #e8ecf8; color: #14285a; } }
   .pill.cat { background: var(--cat); color: var(--cat-ink, #fff); }
   .tally { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--muted); text-align: right; white-space: nowrap; }
   .detail { padding: 0 16px 16px 88px; font-size: .9rem; }
@@ -125,6 +131,42 @@
   .prose dt { font-weight: 700; }
   .prose dd { margin: 0; color: var(--muted); }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--cat); margin-right: 6px; vertical-align: -1px; box-shadow: var(--shadow); }
+  /* Trends */
+  .lede { font-size: 1rem; margin: 0 0 14px; max-width: 680px; }
+  .chartcard { padding: 16px 16px 12px; margin-bottom: 16px; }
+  .charthead { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+  .charthead h3 { margin: 0; font-size: 1.05rem; }
+  .charthead .sub { margin: 2px 0 0; font-size: .85rem; color: var(--muted); }
+  .seg { display: inline-flex; background: var(--gray-soft); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: none; font: inherit; font-size: .8rem; padding: 5px 12px; border-radius: 999px; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); margin: 10px 0 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--cat); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .dot.good { background: var(--good); } .dot.fill { background: var(--muted); }
+  .dot.ring { border: 2px solid var(--muted); background: transparent; }
+  .dot.pend { opacity: .45; }
+  .dot.ring.fail { border-color: var(--critical); }
+  .legend .dash { width: 18px; border-top: 2px dashed var(--nys-gold); }
+  .chart { position: relative; width: 100%; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-size: 11px; fill: var(--muted); font-family: inherit; }
+  .chart .lbl { fill: var(--ink); font-size: 11.5px; font-weight: 600; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .axis { stroke: var(--line); }
+  .chart .hair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart .hit { fill: transparent; cursor: pointer; }
+  .tableview { margin-top: 8px; font-size: .85rem; }
+  .tableview summary { cursor: pointer; color: var(--muted); }
+  .tableview table { margin-top: 8px; }
+  .tableview td, .tableview th { padding: 6px 8px; }
+  .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--paper); color: var(--ink); border-radius: 10px;
+    box-shadow: var(--shadow-lift); padding: 8px 10px; font-size: .8rem; max-width: 260px; line-height: 1.35; }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+  .tip .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--cat); display: inline-block; }
   footer { margin-top: 36px; font-size: .8rem; color: var(--muted); }
   .hidden { display: none; }
 </style>
@@ -147,6 +189,7 @@
 
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="resolutions">Resolutions</button>
+    <button role="tab" aria-selected="false" data-tab="trends">Trends</button>
     <button role="tab" aria-selected="false" data-tab="members">Members</button>
     <button role="tab" aria-selected="false" data-tab="about">How to read this</button>
   </nav>
@@ -160,6 +203,45 @@
     </div>
     <p class="count" id="count"></p>
     <div id="list"></div>
+  </section>
+
+  <section id="tab-trends" class="hidden">
+    <p class="lede" id="trend-lede"></p>
+
+    <div class="chartcard paper">
+      <div class="charthead">
+        <div>
+          <h3>Topics over the term</h3>
+          <p class="sub" id="topics-sub">Running total of resolutions by topic, Jul 2025 to Nov 2026.</p>
+        </div>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-mode="cumulative" aria-pressed="true">Running total</button>
+          <button type="button" data-mode="meeting" aria-pressed="false">Each month</button>
+        </div>
+      </div>
+      <div class="legend" id="topics-legend"></div>
+      <div class="chart" id="chart-topics"></div>
+      <details class="tableview"><summary>Show as table</summary><div id="topics-table"></div></details>
+    </div>
+
+    <div class="chartcard paper">
+      <div class="charthead"><div>
+        <h3>How close were the votes?</h3>
+        <p class="sub">Each dot is one resolution: how many members voted yes. Passing takes 7 of 12. Tap a dot to open it.</p>
+      </div></div>
+      <div class="legend"><span><i class="dot good"></i>Passed</span><span><i class="dot ring fail"></i>Failed</span><span><i class="dash"></i>7 votes needed to pass</span></div>
+      <div class="chart" id="chart-margins"></div>
+    </div>
+
+    <div class="chartcard paper">
+      <div class="charthead"><div>
+        <h3>Topic threads</h3>
+        <p class="sub">Issues the council came back to more than once, and how each vote went.</p>
+      </div></div>
+      <div class="legend"><span><i class="dot fill"></i>Passed</span><span><i class="dot ring"></i>Failed</span><span><i class="dot fill pend"></i>Passed, tally pending</span></div>
+      <div class="chart" id="chart-threads"></div>
+    </div>
+    <div class="tip" id="tip" role="status" hidden></div>
   </section>
 
   <section id="tab-members" class="hidden">
@@ -181,12 +263,12 @@
     </dl>
     <h3>Categories</h3>
     <dl>
-      <dt><span class="swatch" style="--cat: var(--plum)"></span>Admissions &amp; Enrollment</dt><dd>G&amp;T, SHSAT and testing, school expansions</dd>
-      <dt><span class="swatch" style="--cat: var(--sky)"></span>Academics &amp; Programs</dt><dd>Curriculum, literacy, special education programs</dd>
-      <dt><span class="swatch" style="--cat: var(--tangerine)"></span>Equity &amp; Inclusion</dt><dd>Gender &amp; LGBTQ+, immigration, disability, housing, bias</dd>
-      <dt><span class="swatch" style="--cat: var(--lime)"></span>Health &amp; Safety</dt><dd>Phones &amp; screens, school safety, health, counseling</dd>
-      <dt><span class="swatch" style="--cat: var(--sun)"></span>Operations &amp; Facilities</dt><dd>Buildings &amp; siting, class size, transportation, budget, afterschool</dd>
-      <dt><span class="swatch" style="--cat: var(--slate)"></span>Governance &amp; Admin</dt><dd>Council procedures, parent voice, data &amp; privacy</dd>
+      <dt><span class="swatch" style="--cat: var(--c-adm)"></span>Admissions &amp; Enrollment</dt><dd>G&amp;T, SHSAT and testing, school expansions</dd>
+      <dt><span class="swatch" style="--cat: var(--c-acad)"></span>Academics &amp; Programs</dt><dd>Curriculum, literacy, special education programs</dd>
+      <dt><span class="swatch" style="--cat: var(--c-equity)"></span>Equity &amp; Inclusion</dt><dd>Gender &amp; LGBTQ+, immigration, disability, housing, bias</dd>
+      <dt><span class="swatch" style="--cat: var(--c-health)"></span>Health &amp; Safety</dt><dd>Phones &amp; screens, school safety, health, counseling</dd>
+      <dt><span class="swatch" style="--cat: var(--c-ops)"></span>Operations &amp; Facilities</dt><dd>Buildings &amp; siting, class size, transportation, budget, afterschool</dd>
+      <dt><span class="swatch" style="--cat: var(--c-gov)"></span>Governance &amp; Admin</dt><dd>Council procedures, parent voice, data &amp; privacy</dd>
     </dl>
     <h3>Seats</h3>
     <p>12 voting members: 10 elected parents (including the English Language Learner, IEP and District 75 reps) and 2 Borough President appointees, who don't have to be parents. The council's site doesn't say which members are appointees. Two high school students serve as non-voting members.</p>
@@ -200,6 +282,7 @@
   <footer id="footer"></footer>
 </div>
 
+<script src="trends.js"></script>
 <script>
 (function () {
   "use strict";
@@ -242,13 +325,14 @@
 
   // Category colors, drawn from the paper palette.
   const CAT = {
-    "Admissions & Enrollment": ["var(--plum)", "#fff"],
-    "Academics & Programs": ["var(--sky)", "#12233a"],
-    "Equity & Inclusion": ["var(--tangerine)", "#2a1406"],
-    "Health & Safety": ["var(--lime)", "#1e2408"],
-    "Operations & Facilities": ["var(--sun)", "#2b2203"],
-    "Governance & Admin": ["var(--slate)", "#fff"]
+    "Academics & Programs": ["var(--c-acad)", "#fff"],
+    "Equity & Inclusion": ["var(--c-equity)", "#2a1406"],
+    "Health & Safety": ["var(--c-health)", "#03261d"],
+    "Operations & Facilities": ["var(--c-ops)", "#2b2203"],
+    "Governance & Admin": ["var(--c-gov)", "#2a0716"],
+    "Admissions & Enrollment": ["var(--c-adm)", "#fff"]
   };
+  window.CAT = CAT;
   const catColor = c => (CAT[c] || ["var(--slate)", "#fff"]);
 
   // Layered paper landscape for the header: original wavy bands, cream at top to navy at the base.
@@ -403,6 +487,7 @@
     }
     ["q", "f-impact", "f-category", "f-result"].forEach(id => document.getElementById(id).addEventListener("input", renderList));
     renderList();
+    window.renderTrends && window.renderTrends(resolutions, catColor);
 
     // Members table
     const table = document.getElementById("members");
@@ -433,7 +518,7 @@
   // Tabs
   document.querySelectorAll("nav.tabs button").forEach(btn => btn.addEventListener("click", () => {
     document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
-    ["resolutions", "members", "about"].forEach(t =>
+    ["resolutions", "trends", "members", "about"].forEach(t =>
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
   }));
 })();
