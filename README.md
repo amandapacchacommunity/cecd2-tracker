@@ -1,6 +1,6 @@
 # CEC District 2 Resolution Tracker
 
-An independent tracker of resolutions and votes by Manhattan's Community Education Council District 2 (CECD2), with a focus on what affects K–5 and Gifted & Talented families.
+An independent tracker of resolutions and votes by Manhattan's Community Education Council District 2 (CECD2), with notes on which grade levels each resolution covers.
 
 It's a single web page (`index.html`) that reads its data from the CSV files in `data/`. To update the site, edit the data files; you don't need to touch the page.
 
@@ -14,7 +14,7 @@ It's a single web page (`index.html`) that reads its data from the CSV files in 
 
 After each council meeting, once the minutes are posted:
 
-1. **`data/resolutions.csv`**: add one row per new resolution. Fill in the number, date (`YYYY-MM-DD`), a plain-English title, category, subcategory, K–5 / G&T impact, result, and the yes/no/abstain/absent totals.
+1. **`data/resolutions.csv`**: add one row per new resolution. Fill in the number, date (`YYYY-MM-DD`), a plain-English title, category, subcategory, grade level, result, and the yes/no/abstain/absent totals.
 2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Excused`, `Not seated` or `Not posted`.
 3. **`data/meta.json`**: update the next meeting and `last_updated`.
 
@@ -27,14 +27,14 @@ You can edit these files right on GitHub: open the file, click the pencil icon, 
 | Column | Values |
 |---|---|
 | `category` | Admissions & Enrollment, Academics & Programs, Equity & Inclusion, Health & Safety, Operations & Facilities, Governance & Admin |
-| `k5_gt_impact` | Direct, Indirect, None |
+| `grade_level` | All grades, Elementary (K–5), Middle school, High school, Middle & high school, Council & parent leadership |
 | `result` | Passed, Failed, Passed (tally pending), Pending |
 
 Subcategories are free text. Reuse existing ones where they fit, for example *Gifted & Talented*, *Literacy*, *Phones & screens*, *Immigration* or *Class size*.
 
 ## Handy links to share
 
-- Only resolutions that directly affect K–5 / G&T: `…/cecd2-tracker/?impact=Direct`
+- Resolutions that apply to elementary grades (all-grades plus elementary-specific): `…/cecd2-tracker/?grade=elementary`
 - A single resolution: `…/cecd2-tracker/#309`
 
 ## Sources

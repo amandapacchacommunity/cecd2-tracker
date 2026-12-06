@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CEC District 2 Resolution Tracker</title>
-<meta name="description" content="An independent tracker of Community Education Council District 2 (Manhattan) resolutions and votes, with a focus on K–5 and Gifted & Talented families.">
+<meta name="description" content="An independent tracker of Community Education Council District 2 (Manhattan) resolutions and votes.">
 <style>
   /* Visual identity: layered cut paper. Palette runs from cream through brights to navy. */
   :root {
@@ -107,8 +107,7 @@
   .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; background: var(--gray-soft); color: var(--ink); white-space: nowrap; }
   .pill.pass { background: var(--pass-soft); color: var(--pass); }
   .pill.fail { background: var(--fail-soft); color: var(--fail); }
-  .pill.direct { background: var(--nys-blue); color: #fff; }
-  @media (prefers-color-scheme: dark) { .pill.direct { background: #e8ecf8; color: #14285a; } }
+  .pill.grade { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
   .pill.cat { background: var(--cat); color: var(--cat-ink, #fff); }
   .tally { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--muted); text-align: right; white-space: nowrap; }
   .detail { padding: 0 16px 16px 88px; font-size: .9rem; }
@@ -171,7 +170,7 @@
   .tip .t-k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
   .tip .t-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .7rem; font-weight: 700; margin-right: 4px; }
   .tip .t-pass { background: var(--pass-soft); color: var(--pass); } .tip .t-fail { background: var(--fail-soft); color: var(--fail); }
-  .tip .t-dir { background: var(--nys-blue); color: #fff; }
+  .tip .t-grade { box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
   .tip .t-hint { color: var(--muted); font-size: .72rem; margin-top: 6px; }
   .tip ul { margin: 2px 0 0; padding-left: 16px; } .tip li { margin: 1px 0; }
   .tip b { display: block; margin-bottom: 2px; }
@@ -187,7 +186,7 @@
   <div class="wrap">
     <div class="badge"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Independent · Manhattan District 2</span></div>
     <h1>CEC District 2 Resolution Tracker</h1>
-    <p>What Manhattan's District 2 Community Education Council votes on, and what it means for K–5 and Gifted &amp; Talented families.</p>
+    <p>What Manhattan's District 2 Community Education Council votes on, how each vote went, and who each resolution covers.</p>
   </div>
   <svg id="layers" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"></svg>
 </header>
@@ -208,7 +207,7 @@
   <section id="tab-resolutions">
     <div class="filters">
       <input id="q" type="search" placeholder="Search titles and notes…" aria-label="Search">
-      <select id="f-impact" aria-label="K–5 / G&T impact"><option value="">All K–5 / G&amp;T impact</option></select>
+      <select id="f-grade" aria-label="Grade level"><option value="">All grade levels</option></select>
       <select id="f-category" aria-label="Category"><option value="">All categories</option></select>
       <select id="f-result" aria-label="Result"><option value="">All results</option></select>
     </div>
@@ -266,12 +265,15 @@
     <p><strong>This site is not an organization and doesn't speak for one.</strong> It isn't affiliated with, endorsed by or run on behalf of CEC District 2, NYC Public Schools, any school, PTA or parent association, or any city or state agency. It takes no positions on resolutions. It's not an official record either, so check the council's own minutes and voting results before citing anything.</p>
     <h3>How a resolution passes</h3>
     <p>It takes <strong>7 yes votes</strong>, a majority of the 12 voting seats, not just more yes than no. That's why some 6–0 and 6–5 votes failed.</p>
-    <h3>K–5 / G&amp;T impact</h3>
+    <h3>Grade level</h3>
+    <p>A factual tag for who a resolution covers, not a measure of how important it is. Every resolution can matter to every family.</p>
     <dl>
-      <dt>Direct</dt><dd>Changes something in elementary or G&amp;T classrooms, programs, admissions or school buildings.</dd>
-      <dt>Indirect</dt><dd>District- or citywide policy that reaches elementary families, but not specifically.</dd>
-      <dt>None</dt><dd>Middle school, high school or council procedures only.</dd>
+      <dt>All grades</dt><dd>District- or citywide: applies to students at every level.</dd>
+      <dt>Elementary (K–5)</dt><dd>Specifically about elementary schools or programs, such as elementary Gifted &amp; Talented.</dd>
+      <dt>Middle school / High school</dt><dd>Specifically about those grades.</dd>
+      <dt>Council &amp; parent leadership</dt><dd>How the council and parent leaders work: meetings, eligibility, conduct.</dd>
     </dl>
+    <p>The <em>Applies to elementary</em> filter shows both "All grades" and "Elementary (K–5)" resolutions.</p>
     <h3>Categories</h3>
     <dl>
       <dt><span class="swatch" style="--cat: var(--c-adm)"></span>Admissions &amp; Enrollment</dt><dd>G&amp;T, SHSAT and testing, school expansions</dd>
@@ -404,12 +406,12 @@
     // Stats
     const passed = resolutions.filter(r => r.result.startsWith("Passed")).length;
     const failed = resolutions.filter(r => r.result.startsWith("Failed")).length;
-    const direct = resolutions.filter(r => r.k5_gt_impact === "Direct").length;
+    const unanimous = resolutions.filter(r => r.yes !== "" && r.no === "0" && r.abstain === "0").length;
     const stats = document.getElementById("stats");
     [[resolutions.length, "resolutions tracked", ["--cream", "--blush", "--mist"]],
      [passed, "passed", ["--lime", "--sky", "--mist"]],
      [failed, "failed", ["--poppy", "--nyc-orange", "--nys-gold"]],
-     [direct, "directly affect K–5 / G&T", ["--nyc-blue", "#fffdf8", "--nyc-orange"]]]
+     [unanimous, "passed with no dissent", ["--nyc-blue", "#fffdf8", "--nyc-orange"]]]
       .forEach(([n, l, c]) => {
         const s = el("div", { class: "stat paper" }, el("b", { text: String(n) }), el("span", { text: l }));
         const v = x => x.startsWith("--") ? `var(${x})` : x;
@@ -439,23 +441,30 @@
     // Filters
     const uniq = key => [...new Set(resolutions.map(r => r[key]))].sort();
     const fill = (id, vals) => { const s = document.getElementById(id); vals.forEach(v => s.append(el("option", { value: v, text: v }))); };
-    fill("f-impact", ["Direct", "Indirect", "None"]);
+    // Grade filter: each option includes district-wide ("All grades") resolutions, since those apply too.
+    const GRADE = {
+      elementary: ["Applies to elementary (K–5)", ["All grades", "Elementary (K–5)"]],
+      middle: ["Applies to middle school", ["All grades", "Middle school", "Middle & high school"]],
+      high: ["Applies to high school", ["All grades", "High school", "Middle & high school"]],
+      council: ["Council & parent leadership", ["Council & parent leadership"]]
+    };
+    Object.entries(GRADE).forEach(([k, [label]]) => document.getElementById("f-grade").append(el("option", { value: k, text: label })));
     fill("f-category", uniq("category"));
     fill("f-result", uniq("result"));
 
-    // Allow links like ?impact=Direct or #309
+    // Allow links like ?grade=elementary or #309
     const params = new URLSearchParams(location.search);
-    if (params.get("impact")) document.getElementById("f-impact").value = params.get("impact");
+    if (GRADE[params.get("grade")]) document.getElementById("f-grade").value = params.get("grade");
     if (params.get("category")) document.getElementById("f-category").value = params.get("category");
 
     const list = document.getElementById("list");
     function renderList() {
       const q = document.getElementById("q").value.trim().toLowerCase();
-      const fi = document.getElementById("f-impact").value;
+      const fg = document.getElementById("f-grade").value;
       const fc = document.getElementById("f-category").value;
       const fr = document.getElementById("f-result").value;
       const shown = resolutions.filter(r =>
-        (!fi || r.k5_gt_impact === fi) && (!fc || r.category === fc) && (!fr || r.result === fr) &&
+        (!fg || GRADE[fg][1].includes(r.grade_level)) && (!fc || r.category === fc) && (!fr || r.result === fr) &&
         (!q || (r.number + " " + r.title + " " + r.notes + " " + r.subcategory).toLowerCase().includes(q)));
       list.replaceChildren();
       document.getElementById("count").textContent = shown.length + " of " + resolutions.length + " resolutions";
@@ -467,13 +476,13 @@
           el("span", { class: "tally", title: "Yes–No–Abstain", text: tally }),
           el("span", { class: "meta" },
             el("span", { class: "pill " + resultClass(r.result), text: r.result }),
-            r.k5_gt_impact === "Direct" ? el("span", { class: "pill direct", text: "Direct K–5 / G&T" }) : null,
+            el("span", { class: "pill grade", text: r.grade_level }),
             el("span", { class: "pill cat", text: r.category }),
             el("span", { text: r.subcategory }),
             el("span", { text: "· " + fmtDate(r.date) })));
         const detail = el("div", { class: "detail" });
         if (r.notes) detail.append(el("p", { class: "note", text: r.notes }));
-        detail.append(el("p", { class: "note", text: `Yes ${r.yes || "–"} · No ${r.no || "–"} · Abstain ${r.abstain || "–"} · Absent/excused ${r.absent || "–"} · K–5 / G&T impact: ${r.k5_gt_impact}` }));
+        detail.append(el("p", { class: "note", text: `Yes ${r.yes || "–"} · No ${r.no || "–"} · Abstain ${r.abstain || "–"} · Absent/excused ${r.absent || "–"} · Grade level: ${r.grade_level}` }));
         const v = votes[r.number];
         if (v && memberKeys.some(k => v[k] && v[k] !== "Not posted")) {
           const grid = el("div", { class: "votes" });
@@ -496,7 +505,7 @@
         if (target) { target.open = true; target.scrollIntoView(); }
       }
     }
-    ["q", "f-impact", "f-category", "f-result"].forEach(id => document.getElementById(id).addEventListener("input", renderList));
+    ["q", "f-grade", "f-category", "f-result"].forEach(id => document.getElementById(id).addEventListener("input", renderList));
     renderList();
     window.renderTrends && window.renderTrends(resolutions, catColor, votes, members);
 

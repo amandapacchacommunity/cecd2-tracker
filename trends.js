@@ -61,7 +61,7 @@
     document.querySelector('nav.tabs button[data-tab="resolutions"]').click();
     let card = document.getElementById("r" + n);
     if (!card) {
-      ["q", "f-impact", "f-category", "f-result"].forEach(id => { const e = document.getElementById(id); e.value = ""; });
+      ["q", "f-grade", "f-category", "f-result"].forEach(id => { const e = document.getElementById(id); e.value = ""; });
       document.getElementById("q").dispatchEvent(new Event("input"));
       card = document.getElementById("r" + n);
     }
@@ -76,9 +76,9 @@
   function detail(r, extra) {
     const pend = pending(r), ok = passed(r);
     const pill = `<span class="t-pill ${ok ? "t-pass" : "t-fail"}">${esc(r.result)}</span>` +
-      (r.k5_gt_impact === "Direct" ? `<span class="t-pill t-dir">Direct K–5 / G&amp;T</span>` : "");
+      `<span class="t-pill t-grade">${esc(r.grade_level)}</span>`;
     let out = `<div class="t-meta">#${r.number} · ${fullDate(r.date)}</div><div class="t-title">${esc(r.title)}</div>${pill}`;
-    out += `<div class="t-meta" style="margin-top:6px"><i class="sw" style="--cat:${catColor(r.category)[0]}"></i> ${esc(r.category)} › ${esc(r.subcategory)} · K–5 / G&amp;T impact: ${esc(r.k5_gt_impact)}</div>`;
+    out += `<div class="t-meta" style="margin-top:6px"><i class="sw" style="--cat:${catColor(r.category)[0]}"></i> ${esc(r.category)} › ${esc(r.subcategory)}</div>`;
     if (!pend) {
       const yes = Number(r.yes), gap = yes - 7;
       const margin = gap >= 0 ? (gap === 0 ? "Passed with exactly the 7 votes needed" : `Passed with ${gap} vote${gap > 1 ? "s" : ""} to spare`)
