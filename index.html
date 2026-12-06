@@ -295,7 +295,7 @@
   <footer id="footer"></footer>
 </div>
 
-<script src="trends.js"></script>
+<script src="trends.js?v=2026-12-05"></script>
 <script>
 (function () {
   "use strict";
@@ -380,10 +380,10 @@
   function resultClass(r) { return r.startsWith("Passed") ? "pass" : r.startsWith("Failed") ? "fail" : ""; }
 
   Promise.all([
-    fetch("data/resolutions.csv").then(r => r.text()),
-    fetch("data/votes.csv").then(r => r.text()),
-    fetch("data/members.csv").then(r => r.text()),
-    fetch("data/meta.json").then(r => r.json())
+    fetch("data/resolutions.csv", { cache: "no-cache" }).then(r => r.text()),
+    fetch("data/votes.csv", { cache: "no-cache" }).then(r => r.text()),
+    fetch("data/members.csv", { cache: "no-cache" }).then(r => r.text()),
+    fetch("data/meta.json", { cache: "no-cache" }).then(r => r.json())
   ]).then(([resText, voteText, memText, meta]) => {
     const resolutions = parseCSV(resText).sort((a, b) => Number(b.number) - Number(a.number));
     const votes = Object.fromEntries(parseCSV(voteText).map(v => [v.number, v]));
