@@ -20,6 +20,14 @@ After each council meeting, once the minutes are posted:
 
 The School year tab, which is the landing page (a timeline of the school year with every resolution on the day it was voted on, a "today" marker and the next meeting) and the Trends tab (topics over time, vote margins and topic threads) update on their own from these same files. If someone has the page open when you commit a new resolution, the School year tab shows a "Refresh to see them" note within a few minutes. A subcategory shows up as a "thread" once it has two or more resolutions.
 
+### School map
+
+The School map tab shows the District 2 schools the council covers: public elementary, middle and K–8 schools, plus 6–12 schools for their middle grades. It reads `data/schools.csv` and `data/map-shapes.json`. Both are built from public NYC Open Data by `scripts/build-map-data.py`. Run it about once a year, when new School Quality Reports come out:
+
+```
+python3 scripts/build-map-data.py
+```
+
 You can edit these files right on GitHub: open the file, click the pencil icon, make the change, then click **Commit changes**. The site refreshes on its own within a few minutes.
 
 ### Allowed values
@@ -36,6 +44,7 @@ Subcategories are free text. Reuse existing ones where they fit, for example *Gi
 
 - Resolutions that apply to elementary grades (all-grades plus elementary-specific): `…/cecd2-tracker/?grade=elementary`
 - A single resolution: `…/cecd2-tracker/#309`
+- The school map: `…/cecd2-tracker/#school-map`
 - The school-year view: `…/cecd2-tracker/#school-year` (add `?year=2025-26` for an earlier year)
 
 ## Sources
