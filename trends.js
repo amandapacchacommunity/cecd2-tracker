@@ -35,9 +35,13 @@
   const tip = () => document.getElementById("tip");
   function showTip(html, x, y) {
     const t = tip(); t.innerHTML = html; t.hidden = false;
+    // Measure at the top-left corner, so the tip's width isn't squeezed by where it was last shown.
+    t.style.left = "0px"; t.style.top = "0px";
     const w = t.offsetWidth, h = t.offsetHeight;
     let left = x + 14, top = y + 14;
-    if (left + w > window.innerWidth - 8) left = x - w - 14;
+    // On a narrow screen there's no room beside the finger: center the tip across the screen instead.
+    if (window.innerWidth < 2 * w + 40) left = Math.max(8, (window.innerWidth - w) / 2);
+    else if (left + w > window.innerWidth - 8) left = x - w - 14;
     if (top + h > window.innerHeight - 8) top = y - h - 14;
     t.style.left = Math.max(8, left) + "px"; t.style.top = Math.max(8, top) + "px";
   }

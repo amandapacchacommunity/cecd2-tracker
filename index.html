@@ -181,6 +181,13 @@
   .tableview summary { cursor: pointer; color: var(--muted); }
   .tableview table { margin-top: 8px; }
   .tableview td, .tableview th { padding: 6px 8px; }
+  .year-list tbody tr { cursor: help; }
+  .year-list tbody tr:hover, .year-list tbody tr:focus-visible { background: var(--pass-soft); }
+  .year-list tbody tr:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .year-list td.links { white-space: nowrap; }
+  .tableview .muted { color: var(--muted); }
+  .list-hint { font-size: .78rem; margin: 6px 0 0; }
+  .tip li { line-height: 1.35; }
   .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--paper); color: var(--ink); border-radius: 10px;
     box-shadow: var(--shadow-lift); padding: 10px 12px; font-size: .8rem; max-width: 310px; line-height: 1.4; }
   .tip .t-title { font-weight: 650; margin: 2px 0 6px; }
@@ -457,8 +464,8 @@
   <footer id="footer"></footer>
 </div>
 
-<script src="trends.js?v=2026-12-12b"></script>
-<script src="year.js?v=2026-12-12b"></script>
+<script src="trends.js?v=2026-12-12c"></script>
+<script src="year.js?v=2026-12-12c"></script>
 <script src="map.js?v=2026-12-12c"></script>
 <script>
 (function () {

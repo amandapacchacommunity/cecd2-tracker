@@ -50,6 +50,7 @@ Subcategories are free text. Reuse existing ones where they fit, for example *Gi
 ## Sources
 
 - [cecd2.net](https://www.cecd2.net/): passed resolutions, members, voting results
+- `data/resolution-details.json`: plain-language summaries of each published resolution, written from the council's own resolution documents (linked from [cecd2.net/passed-resolutions](https://www.cecd2.net/passed-resolutions)). They leave out member names and votes. Failed resolutions aren't published, so they have no summary.
 - [Council minutes, 2026–27](https://drive.google.com/drive/folders/1Nmkp57h4DTiYmljJLd9XRcPnNfSxxOXs)
 - [Meeting videos](https://www.youtube.com/CECDistrict2)
 

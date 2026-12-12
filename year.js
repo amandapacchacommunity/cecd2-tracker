@@ -70,6 +70,28 @@
     }
   }
 
+  // ---------- what each resolution says ----------
+  // Plain-language summaries of each published resolution, from data/resolution-details.json.
+  // Written from the council's own documents; member names and votes are left out on purpose.
+  let DETAILS = {};
+  const LISTED = "https://www.cecd2.net/passed-resolutions";
+  const DRIVE = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+  function listTip(r) {
+    const d = DETAILS[r.number], e = K().esc, st = state(r);
+    let h = `<div class="t-meta">#${r.number} · ${K().fullDate(r.date)}</div><div class="t-title">${e(r.title)}</div>` +
+      `<span class="t-pill ${K().passed(r) ? "t-pass" : "t-fail"}">${GLYPH[st]} ${WORD[st]}${r.yes !== "" ? " " + r.yes + "–" + r.no : ""}</span>`;
+    if (d) {
+      h += `<div class="t-sec"><div class="t-k">What it asks for</div>${e(d.summary)}</div>`;
+      if (d.points && d.points.length) h += `<div class="t-sec"><div class="t-k">Key points</div><ul>${d.points.map(p => `<li>${e(p)}</li>`).join("")}</ul></div>`;
+      h += `<div class="t-hint">Summarized from the council's published resolution${d.resp ? " · NYCPS has responded" : K().passed(r) ? " · NYCPS response pending" : ""}. Links to the full text are in the row.</div>`;
+    } else if (!K().passed(r)) {
+      h += `<div class="t-sec t-meta">The council only publishes resolutions that pass, so there's no document to summarize for this one.</div>`;
+    } else {
+      h += `<div class="t-sec t-meta">The text of this resolution isn't published yet, so there's no summary.</div>`;
+    }
+    return h;
+  }
+
   function render() {
     const host = document.getElementById("timeline");
     if (!host || !R.length) return;
@@ -157,10 +179,26 @@
       ? `${syLabel(year)}${end <= today ? " school year" : " so far"}: ${inYear.length} resolution${inYear.length > 1 ? "s" : ""} voted on, ${parts.join(", ")}.`
       : `${syLabel(year)}: no resolutions recorded yet.`;
 
-    // List version
-    const rows = inYear.map(r => `<tr><td>${K().fullDate(r.date)}</td><td class="n">#${r.number}</td><td>${K().esc(r.title)}</td><td>${K().esc(SHORT[r.category] || r.category)}</td><td>${WORD[state(r)]}${r.yes !== "" ? " " + r.yes + "–" + r.no : ""}</td></tr>`).join("");
-    document.getElementById("year-table").innerHTML = inYear.length
-      ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>#</th><th>Resolution</th><th>Topic</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : "";
+    // List version. Each row shows the resolution's details on hover, keyboard focus or tap,
+    // and links to where the council publishes it.
+    const rows = inYear.map(r => {
+      const d = DETAILS[r.number];
+      const links = d && d.doc
+        ? `<a href="${DRIVE(d.doc)}" target="_blank" rel="noopener">Resolution</a>` +
+          (d.resp ? ` · <a href="${DRIVE(d.resp)}" target="_blank" rel="noopener">NYCPS response</a>` : "") +
+          ` · <a href="${LISTED}" target="_blank" rel="noopener">cecd2.net</a>`
+        : `<span class="muted">Not posted</span>`;
+      return `<tr tabindex="0" data-n="${r.number}"><td>${K().fullDate(r.date)}</td><td class="n">#${r.number}</td><td>${K().esc(r.title)}</td><td>${K().esc(SHORT[r.category] || r.category)}</td><td>${WORD[state(r)]}${r.yes !== "" ? " " + r.yes + "–" + r.no : ""}</td><td class="links">${links}</td></tr>`;
+    }).join("");
+    const table = document.getElementById("year-table");
+    table.innerHTML = inYear.length
+      ? `<p class="muted list-hint">Hover over a row, or tab to it, to see what the resolution asks for. On a phone, tap a row.</p><div class="tablewrap"><table class="year-list"><thead><tr><th>Date</th><th>#</th><th>Resolution</th><th>Topic</th><th>Result</th><th>Read it</th></tr></thead><tbody>${rows}</tbody></table></div>` : "";
+    table.querySelectorAll("tr[data-n]").forEach(tr => {
+      const r = inYear.find(x => x.number === tr.dataset.n);
+      tr.setAttribute("aria-label", `#${r.number}: ${r.title}. ${WORD[state(r)]}.`);
+      tr.setAttribute("aria-describedby", "tip");
+      hoverable(tr, () => listTip(r));
+    });
     document.querySelectorAll("#year-pick button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
   }
 
@@ -208,6 +246,9 @@
     });
 
     render(); tick(); watch();
+    // Details load on their own, so the page still works if this file is missing.
+    fetch("data/resolution-details.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {})
+      .then(j => { DETAILS = j || {}; render(); }).catch(() => {});
     setInterval(tick, 30000);
     if (location.hash === "#school-year") document.getElementById("school-year").scrollIntoView();
   };
