@@ -20,6 +20,8 @@
     --link: #1e6a7a; --threshold: #8a5a0c; --slate: #77968f;
     /* Topic colors from the painting, validated for colorblind separation of neighbors (light + dark). Fixed order, never cycled. */
     --c-acad: #1f72a0; --c-equity: #b8502a; --c-health: #2f8f6f; --c-ops: #d9a12a; --c-gov: #7458b0; --c-adm: #e07a2a;
+    /* School map types: validated so every pair stays apart for colorblind readers (light + dark). */
+    --m-elem: #2a9a6a; --m-mid: #e3a72a; --m-k8: #3a5fc0; --m-612: #a83a3a;
     --c-acad-ink: #fff; --c-equity-ink: #fff; --c-health-ink: #0e1f1a; --c-ops-ink: #2b1d02; --c-gov-ink: #fff; --c-adm-ink: #241204;
     --good: #2f7d4f; --critical: #b8352b;
     --pass: #2f7d4f; --pass-soft: #e0efe3; --fail: #b8352b; --fail-soft: #f7e0dc;
@@ -39,6 +41,7 @@
       --pass: #7fd3a0; --pass-soft: #1f3528; --fail: #f2948b; --fail-soft: #3d2222;
       --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #243332;
       --c-acad: #4a9bd0; --c-equity: #e0714a; --c-health: #3fb08a; --c-ops: #bf8f1e; --c-gov: #9a82e0; --c-adm: #dd8238;
+      --m-elem: #3fb487; --m-mid: #c09524; --m-k8: #7290ea; --m-612: #c4483c;
       --c-acad-ink: #14201f; --c-equity-ink: #14201f; --c-health-ink: #14201f; --c-ops-ink: #14201f; --c-gov-ink: #14201f; --c-adm-ink: #14201f;
       --good: #6fcf9a; --critical: #f2948b;
       --shadow: 0 1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.30), 0 10px 18px -10px rgba(0,0,0,.6);
@@ -269,6 +272,38 @@
     .tl-pin, .tl-pin.flip { left: auto; right: 0; top: var(--p); transform: translateY(-50%); border-radius: 10px; align-items: flex-end; text-align: right; }
     .tl-pin::after, .tl-pin.flip::after { display: none; }
   }
+  /* School map */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .chips button { display: inline-flex; align-items: center; gap: 6px; border: 0; font: inherit; font-size: .8rem; padding: 5px 11px; border-radius: 999px;
+    background: var(--gray-soft); color: var(--muted); cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+  .chips button[aria-pressed="false"] .m-icon { opacity: .3; }
+  .m-icon .m-side { fill: var(--c); } .m-icon .m-top { fill: var(--c); filter: brightness(1.25); }
+  .chips .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--cat); display: inline-block; }
+  .map3d { margin: 10px 0 6px; border-radius: 12px; overflow: hidden; }
+  .map3d svg { display: block; width: 100%; }
+  .m-water { fill: var(--sky-low); }
+  .m-land { fill: var(--haze); stroke: var(--sky-top); stroke-width: .8; }
+  .m-edge { fill: var(--tower); }
+  .m-district { fill: var(--paper); stroke: var(--dusk); stroke-width: 1; }
+  .m-place { font-size: 11px; font-style: italic; fill: var(--muted); pointer-events: none; }
+  .m-hood { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; fill: var(--ink); pointer-events: none;
+    paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+  @media (max-width: 600px) { .m-hood { font-size: 8.5px; letter-spacing: .03em; } }
+  .m-col { cursor: pointer; outline: none; }
+  .m-col .m-side { fill: var(--c); opacity: .9; }
+  .m-col .m-top { fill: var(--c); filter: brightness(1.25); }
+  .m-col .m-tag { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+  .m-col .m-num { font-size: 9.5px; font-weight: 800; fill: var(--paper); pointer-events: none; font-variant-numeric: tabular-nums; }
+  .m-col:hover .m-body, .m-col:focus-visible .m-body { transform: translateY(-5px); }
+  .m-col:focus-visible .m-side, .m-col:hover .m-side { stroke: var(--ink); stroke-width: 1.5; opacity: 1; }
+  .m-col.off { opacity: .12; }
+  .m-col .m-body { transition: transform .15s ease; }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-col .m-body { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .5s ease-out both; animation-delay: calc(var(--n) * 12ms); }
+  }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .m-source { font-size: .78rem; color: var(--muted); margin: 6px 0 0; }
   footer { margin-top: 36px; font-size: .8rem; color: var(--muted); }
   .hidden { display: none; }
 </style>
@@ -290,8 +325,8 @@
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="year">School year</button>
     <button role="tab" aria-selected="false" data-tab="resolutions">Resolutions</button>
+    <button role="tab" aria-selected="false" data-tab="map">School map</button>
     <button role="tab" aria-selected="false" data-tab="trends">Trends</button>
-    <button role="tab" aria-selected="false" data-tab="members">Members</button>
     <button role="tab" aria-selected="false" data-tab="about">How to read this</button>
   </nav>
 
@@ -370,9 +405,19 @@
     </div>
   </section>
 
-  <section id="tab-members" class="hidden">
-    <p class="note">Vote counts cover resolutions where member-by-member votes are posted. Members are elected district-wide and don't represent a single school.</p>
-    <div class="tablewrap"><div class="paper"><table id="members"></table></div></div>
+  <section id="tab-map" class="hidden">
+    <div class="chartcard paper" id="school-map">
+      <div class="charthead"><div>
+        <h3>The District 2 schools the council represents</h3>
+        <p class="sub" id="map-count"></p>
+      </div></div>
+      <p class="note">Each column is a school. Its shape and color show the type: round for elementary, square for middle, hexagon for K–8 and diamond for 6–12. Taller columns have more students enrolled. The number at the foot is the school's number. Hover, focus or tap a column for its name, neighborhood, grades and enrollment.</p>
+      <div class="chips" id="map-filter" role="group" aria-label="Show school types"></div>
+      <div class="map3d" id="map3d"></div>
+      <details class="tableview"><summary>Show as list</summary><div id="map-table"></div></details>
+      <p class="m-source" id="map-source"></p>
+      <p class="m-source">The council covers District 2's public elementary, middle and K–8 schools, and the middle grades of 6–12 schools. High schools and charter schools fall outside it.</p>
+    </div>
   </section>
 
   <section id="tab-about" class="hidden prose paper">
@@ -414,6 +459,7 @@
 
 <script src="trends.js?v=2026-12-12b"></script>
 <script src="year.js?v=2026-12-12b"></script>
+<script src="map.js?v=2026-12-12c"></script>
 <script>
 (function () {
   "use strict";
@@ -666,21 +712,12 @@
     window.renderTrends && window.renderTrends(resolutions, catColor, votes, members);
     window.renderYear && window.renderYear(resolutions, catColor, meta);
 
-    // Members table
-    const table = document.getElementById("members");
-    const thead = el("tr", {}, ...["Member", "Role", "Seat", "Committees", "Yes", "No", "Abstain", "Excused"].map(h => el("th", { text: h })));
-    table.append(el("thead", {}, thead));
-    const tbody = el("tbody");
-    for (const m of members) {
-      const counts = { Yes: 0, No: 0, Abstain: 0, Excused: 0 };
-      for (const v of Object.values(votes)) if (counts[v[m.key]] !== undefined) counts[v[m.key]]++;
-      tbody.append(el("tr", {},
-        el("td", {}, el("strong", { text: m.name }), m.notes ? el("div", { class: "note", text: m.notes }) : null),
-        el("td", { text: m.officer_role }), el("td", { text: m.seat }), el("td", { text: m.committees || "—" }),
-        el("td", { class: "n", text: String(counts.Yes) }), el("td", { class: "n", text: String(counts.No) }),
-        el("td", { class: "n", text: String(counts.Abstain) }), el("td", { class: "n", text: String(counts.Excused) })));
-    }
-    table.append(tbody);
+    // School map: loaded on its own, so a problem with it never blocks the rest of the page.
+    Promise.all([
+      fetch("data/schools.csv", { cache: "no-cache" }).then(r => r.text()),
+      fetch("data/map-shapes.json", { cache: "no-cache" }).then(r => r.json())
+    ]).then(([csv, shapes]) => window.renderMap && window.renderMap(parseCSV(csv), shapes))
+      .catch(err => { document.getElementById("map3d").textContent = "Couldn't load the school map."; console.error(err); });
 
     // Links + footer
     const links = document.getElementById("links");
@@ -695,7 +732,7 @@
   // Tabs
   document.querySelectorAll("nav.tabs button").forEach(btn => btn.addEventListener("click", () => {
     document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
-    ["resolutions", "year", "trends", "members", "about"].forEach(t =>
+    ["resolutions", "year", "map", "trends", "about"].forEach(t =>
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
   }));
   // Links to a single resolution or a filtered list open the Resolutions tab instead of the School year.
