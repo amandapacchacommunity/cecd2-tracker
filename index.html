@@ -277,7 +277,8 @@
   .chips button { display: inline-flex; align-items: center; gap: 6px; border: 0; font: inherit; font-size: .8rem; padding: 5px 11px; border-radius: 999px;
     background: var(--gray-soft); color: var(--muted); cursor: pointer; }
   .chips button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
-  .chips button[aria-pressed="false"] .sw { opacity: .3; }
+  .chips button[aria-pressed="false"] .m-icon { opacity: .3; }
+  .m-icon .m-side { fill: var(--c); } .m-icon .m-top { fill: var(--c); filter: brightness(1.25); }
   .chips .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--cat); display: inline-block; }
   .map3d { margin: 10px 0 6px; border-radius: 12px; overflow: hidden; }
   .map3d svg { display: block; width: 100%; }
@@ -286,6 +287,9 @@
   .m-edge { fill: var(--tower); }
   .m-district { fill: var(--paper); stroke: var(--dusk); stroke-width: 1; }
   .m-place { font-size: 11px; font-style: italic; fill: var(--muted); pointer-events: none; }
+  .m-hood { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; fill: var(--ink); pointer-events: none;
+    paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+  @media (max-width: 600px) { .m-hood { font-size: 8.5px; letter-spacing: .03em; } }
   .m-col { cursor: pointer; outline: none; }
   .m-col .m-side { fill: var(--c); opacity: .9; }
   .m-col .m-top { fill: var(--c); filter: brightness(1.25); }
@@ -407,7 +411,7 @@
         <h3>The District 2 schools the council represents</h3>
         <p class="sub" id="map-count"></p>
       </div></div>
-      <p class="note">Each column is a school. Taller columns serve more grades. Hover, focus or tap a column for its name, grades and address. The number at the foot is the school's number.</p>
+      <p class="note">Each column is a school. Its shape and color show the type: round for elementary, square for middle, hexagon for K–8 and diamond for 6–12. Taller columns have more students enrolled. The number at the foot is the school's number. Hover, focus or tap a column for its name, neighborhood, grades and enrollment.</p>
       <div class="chips" id="map-filter" role="group" aria-label="Show school types"></div>
       <div class="map3d" id="map3d"></div>
       <details class="tableview"><summary>Show as list</summary><div id="map-table"></div></details>
@@ -455,7 +459,7 @@
 
 <script src="trends.js?v=2026-12-12b"></script>
 <script src="year.js?v=2026-12-12b"></script>
-<script src="map.js?v=2026-12-12"></script>
+<script src="map.js?v=2026-12-12c"></script>
 <script>
 (function () {
   "use strict";

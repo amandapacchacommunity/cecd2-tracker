@@ -1,54 +1,54 @@
-dbn,name,type,number,grades,grade_count,address,building,lat,lon
-02M001,P.S. 001 Alfred E. Smith,Elementary,1,Pre-K–5,7,8 Henry Street,M001,40.71255,-73.997478
-02M002,P.S. 002 Meyer London,Elementary,2,Pre-K–5,7,122 Henry Street,M002,40.712907,-73.991523
-02M003,P.S. 003 Charrette School,Elementary,3,Pre-K–5,7,490 Hudson Street,M003,40.732603,-74.005949
-02M006,P.S. 006 Lillie D. Blake,Elementary,6,K–5,6,45 East 81 Street,M006,40.777737,-73.960427
-02M011,P.S. 011: The Sarah J. Garnet Elementary School,Elementary,11,Pre-K–5,7,320 West 21 Street,M011,40.744186,-74.000743
-02M033,P.S. 033 Chelsea Prep,Elementary,33,Pre-K–5,7,281 9 Avenue,M033,40.749014,-74.000238
-02M040,P.S. 040 Augustus Saint-Gaudens,Elementary,40,Pre-K–5,7,320 East 20Th Street,M040,40.735328,-73.981536
-02M041,P.S. 041 Greenwich Village,Elementary,41,Pre-K–5,7,116 West 11 Street,M041,40.73545,-73.999094
-02M042,P.S. 042 Benjamin Altman,Elementary,42,Pre-K–5,7,71 Hester Street,M042,40.716126,-73.990826
-02M051,P.S. 051 Elias Howe,Elementary,51,K–5,6,525 West 44Th Street,M338,40.761487,-73.995825
-02M059,P.S. 059 Beekman Hill International,Elementary,59,K–5,6,231-249 East 56 Street,M488,40.759248,-73.967204
-02M077,P.S. 77 Lower Lab School,Elementary,77,K–5,6,1700 3 Avenue,M198,40.785018,-73.95042
-02M089,P.S. 89,Elementary,89,Pre-K–5,7,201 Warren Street,M089,40.71701,-74.013967
-02M104,J.H.S. 104 Simon Baruch,Middle,104,6–8,3,330 East 21 Street,M104,40.735879,-73.981034
-02M111,P.S. 111 Adolph S. Ochs,Elementary,111,Pre-K–5,7,440 West 53 Street,M111,40.76588,-73.989776
-02M114,East Side Middle School,Middle,114,6–8,3,331 East 91St Street,M114,40.780452,-73.947379
-02M116,P.S. 116 Mary Lindley Murray,Elementary,116,K–5,6,210 East 33 Street,M116,40.744511,-73.977906
-02M124,P.S. 124 Yung Wing,Elementary,124,Pre-K–5,7,40 Division Street,M124,40.715097,-73.996017
-02M126,P.S. 126 Jacob August Riis,K-8,126,Pre-K–8,10,80 Catherine Street,M126,40.710651,-73.99742
-02M130,P.S. 130 Hernando De Soto,Elementary,130,Pre-K–5,7,143 Baxter Street,M130,40.71866,-73.998326
-02M131,M.S. 131,Middle,131,6–8,3,100 Hester Street,M131,40.716231,-73.993607
-02M150,P.S. 150,Elementary,150,Pre-K–5,7,334 Greenwich Street,M840,40.71953,-74.01088
-02M151,Yorkville Community School,Elementary,151,K–5,6,421 East 88 Street,M066,40.777948,-73.947287
-02M158,P.S. 158 Bayard Taylor,Elementary,158,Pre-K–5,7,1458 York Avenue,M158,40.770215,-73.950745
-02M167,J.H.S. 167 Robert F. Wagner,Middle,167,6–8,3,220 East 76 Street,M167,40.771541,-73.957827
-02M177,Yorkville East Middle School,Middle,177,6–8,3,1458 York Avenue,M158,40.770215,-73.950745
-02M183,P.S. 183 Robert L. Stevenson,Elementary,183,K–5,6,419 East 66 Street,M183,40.763804,-73.957731
-02M198,P.S. 198 Isidor E. Ida Straus,Elementary,198,Pre-K–5,7,1700 3 Avenue,M198,40.785018,-73.95042
-02M212,P.S. 212 Midtown West,Elementary,212,K–5,6,328 West 48 Street,M017,40.761327,-73.988665
-02M217,P.S./I.S. 217 Roosevelt Island,K-8,217,Pre-K–8,10,645 Main Street,M271,40.753598,-73.956435
-02M225,Ella Baker School,K-8,225,Pre-K–8,10,317 East 67 Street,M480,40.765638,-73.959777
-02M234,P.S. 234 Independence School,Elementary,234,K–5,6,292 Greenwich Street,M234,40.71953,-74.01088
-02M255,M.S. 255 Salk School of Science,Middle,255,6–8,3,320 East 20Th Street,M040,40.735328,-73.981536
-02M260,The Clinton School,Grades 6-12,260,6–12,7,10 East 15Th Street,M868,40.736526,-73.992727
-02M267,"East Side Elementary School, PS 267",Elementary,267,K–5,6,213 East 63Rd Street,M267,40.763883,-73.963861
-02M276,Battery Park City School,K-8,276,K–8,9,55 Battery Place,M276,40.706384,-74.017456
-02M281,The River School,Elementary,281,Pre-K–5,7,425 East 35Th Street,M281,40.744288,-73.972592
-02M289,I.S. 289,Middle,289,6–8,3,201 Warren Street,M089,40.71701,-74.013967
-02M290,P.S. 290 Manhattan New School,Elementary,290,K–5,6,311 East 82 Street,M190,40.775181,-73.952777
-02M297,M.S. 297,Middle,297,6–8,3,75 Morton Street,M323,40.731006,-74.007192
-02M303,"Facing History School, The",Grades 6-12,303,6–12,7,525 West 50Th Street,M535,40.765474,-73.9927
-02M312,New York City Lab Middle School for Collaborative Studies,Middle,312,6–8,3,333 West 17 Street,M070,40.742512,-74.002222
-02M340,Sixth Avenue Elementary School,Elementary,340,K–5,6,590 Sixth Avenue,M340,40.739145,-73.995534
-02M343,The Peck Slip School,Elementary,343,K–5,6,1 Peck Slip,M343,40.708774,-74.002407
-02M347,The 47 American Sign Language & English Lower School,K-8,347,Pre-K–8,10,223 East 23 Street,M047,40.738374,-73.981329
-02M397,Spruce Street School,K-8,397,K–8,9,12 Spruce Street,M971,40.711321,-74.005473
-02M407,Institute for Collaborative Education,Grades 6-12,407,6–12,7,345 East 15Th Street,M475,40.732665,-73.98259
-02M408,Professional Performing Arts High School,Grades 6-12,408,6–12,7,328 West 48 Street,M017,40.761327,-73.988665
-02M413,School of the Future High School,Grades 6-12,413,6–12,7,127 East 22 Street,M660,40.739121,-73.985323
-02M422,Quest to Learn,Grades 6-12,422,6–12,7,351 West 18 Street,M440,40.743407,-74.00254
-02M442,"Ballet Tech, NYC Public School for Dance",K-8,442,4–8,5,890 Broadway,M905,40.738521,-73.989481
-02M527,P.S. 527 - East Side School for Social Action,Elementary,527,K–5,6,323 East 91 Street,M816,40.780652,-73.947856
-02M896,Lower Manhattan Community Middle School,Middle,896,6–8,3,26 Broadway,M282,40.705688,-74.013303
+dbn,name,type,number,grades,grade_count,address,neighborhood,enrollment,building,lat,lon
+02M001,P.S. 001 Alfred E. Smith,Elementary,1,Pre-K–5,7,8 Henry Street,Chinatown,219,M001,40.71255,-73.997478
+02M002,P.S. 002 Meyer London,Elementary,2,Pre-K–5,7,122 Henry Street,Lower East Side,358,M002,40.712907,-73.991523
+02M003,P.S. 003 Charrette School,Elementary,3,Pre-K–5,7,490 Hudson Street,Greenwich Village,570,M003,40.732603,-74.005949
+02M006,P.S. 006 Lillie D. Blake,Elementary,6,K–5,6,45 East 81 Street,Upper East Side,573,M006,40.777737,-73.960427
+02M011,P.S. 011: The Sarah J. Garnet Elementary School,Elementary,11,Pre-K–5,7,320 West 21 Street,Chelsea & Flatiron,731,M011,40.744186,-74.000743
+02M033,P.S. 033 Chelsea Prep,Elementary,33,Pre-K–5,7,281 9 Avenue,Chelsea & Flatiron,510,M033,40.749014,-74.000238
+02M040,P.S. 040 Augustus Saint-Gaudens,Elementary,40,Pre-K–5,7,320 East 20Th Street,Gramercy,596,M040,40.735328,-73.981536
+02M041,P.S. 041 Greenwich Village,Elementary,41,Pre-K–5,7,116 West 11 Street,Greenwich Village,494,M041,40.73545,-73.999094
+02M042,P.S. 042 Benjamin Altman,Elementary,42,Pre-K–5,7,71 Hester Street,Chinatown,525,M042,40.716126,-73.990826
+02M051,P.S. 051 Elias Howe,Elementary,51,K–5,6,525 West 44Th Street,Hell's Kitchen,430,M338,40.761487,-73.995825
+02M059,P.S. 059 Beekman Hill International,Elementary,59,K–5,6,231-249 East 56 Street,Turtle Bay & Midtown East,541,M488,40.759248,-73.967204
+02M077,P.S. 77 Lower Lab School,Elementary,77,K–5,6,1700 3 Avenue,Upper East Side,346,M198,40.785018,-73.95042
+02M089,P.S. 89,Elementary,89,Pre-K–5,7,201 Warren Street,Financial District & Battery Park City,347,M089,40.71701,-74.013967
+02M104,J.H.S. 104 Simon Baruch,Middle,104,6–8,3,330 East 21 Street,Gramercy,906,M104,40.735879,-73.981034
+02M111,P.S. 111 Adolph S. Ochs,Elementary,111,Pre-K–5,7,440 West 53 Street,Hell's Kitchen,330,M111,40.76588,-73.989776
+02M114,East Side Middle School,Middle,114,6–8,3,331 East 91St Street,Yorkville,417,M114,40.780452,-73.947379
+02M116,P.S. 116 Mary Lindley Murray,Elementary,116,K–5,6,210 East 33 Street,Murray Hill & Kips Bay,381,M116,40.744511,-73.977906
+02M124,P.S. 124 Yung Wing,Elementary,124,Pre-K–5,7,40 Division Street,Chinatown,595,M124,40.715097,-73.996017
+02M126,P.S. 126 Jacob August Riis,K-8,126,Pre-K–8,10,80 Catherine Street,Chinatown,600,M126,40.710651,-73.99742
+02M130,P.S. 130 Hernando De Soto,Elementary,130,Pre-K–5,7,143 Baxter Street,SoHo & Tribeca,638,M130,40.71866,-73.998326
+02M131,M.S. 131,Middle,131,6–8,3,100 Hester Street,Chinatown,226,M131,40.716231,-73.993607
+02M150,P.S. 150,Elementary,150,Pre-K–5,7,334 Greenwich Street,SoHo & Tribeca,156,M840,40.71953,-74.01088
+02M151,Yorkville Community School,Elementary,151,K–5,6,421 East 88 Street,Yorkville,380,M066,40.777948,-73.947287
+02M158,P.S. 158 Bayard Taylor,Elementary,158,Pre-K–5,7,1458 York Avenue,Lenox Hill,651,M158,40.770215,-73.950745
+02M167,J.H.S. 167 Robert F. Wagner,Middle,167,6–8,3,220 East 76 Street,Lenox Hill,1150,M167,40.771541,-73.957827
+02M177,Yorkville East Middle School,Middle,177,6–8,3,1458 York Avenue,Lenox Hill,222,M158,40.770215,-73.950745
+02M183,P.S. 183 Robert L. Stevenson,Elementary,183,K–5,6,419 East 66 Street,Lenox Hill,514,M183,40.763804,-73.957731
+02M198,P.S. 198 Isidor E. Ida Straus,Elementary,198,Pre-K–5,7,1700 3 Avenue,Upper East Side,415,M198,40.785018,-73.95042
+02M212,P.S. 212 Midtown West,Elementary,212,K–5,6,328 West 48 Street,Hell's Kitchen,289,M017,40.761327,-73.988665
+02M217,P.S./I.S. 217 Roosevelt Island,K-8,217,Pre-K–8,10,645 Main Street,Roosevelt Island,688,M271,40.753598,-73.956435
+02M225,Ella Baker School,K-8,225,Pre-K–8,10,317 East 67 Street,Lenox Hill,319,M480,40.765638,-73.959777
+02M234,P.S. 234 Independence School,Elementary,234,K–5,6,292 Greenwich Street,SoHo & Tribeca,454,M234,40.71953,-74.01088
+02M255,M.S. 255 Salk School of Science,Middle,255,6–8,3,320 East 20Th Street,Gramercy,340,M040,40.735328,-73.981536
+02M260,The Clinton School,Grades 6-12,260,6–12,7,10 East 15Th Street,Chelsea & Flatiron,768,M868,40.736526,-73.992727
+02M267,"East Side Elementary School, PS 267",Elementary,267,K–5,6,213 East 63Rd Street,Lenox Hill,387,M267,40.763883,-73.963861
+02M276,Battery Park City School,K-8,276,K–8,9,55 Battery Place,Financial District & Battery Park City,725,M276,40.706384,-74.017456
+02M281,The River School,Elementary,281,Pre-K–5,7,425 East 35Th Street,Turtle Bay & Midtown East,458,M281,40.744288,-73.972592
+02M289,I.S. 289,Middle,289,6–8,3,201 Warren Street,Financial District & Battery Park City,236,M089,40.71701,-74.013967
+02M290,P.S. 290 Manhattan New School,Elementary,290,K–5,6,311 East 82 Street,Yorkville,415,M190,40.775181,-73.952777
+02M297,M.S. 297,Middle,297,6–8,3,75 Morton Street,Greenwich Village,605,M323,40.731006,-74.007192
+02M303,"Facing History School, The",Grades 6-12,303,6–12,7,525 West 50Th Street,Hell's Kitchen,334,M535,40.765474,-73.9927
+02M312,New York City Lab Middle School for Collaborative Studies,Middle,312,6–8,3,333 West 17 Street,Chelsea & Flatiron,534,M070,40.742512,-74.002222
+02M340,Sixth Avenue Elementary School,Elementary,340,K–5,6,590 Sixth Avenue,Chelsea & Flatiron,342,M340,40.739145,-73.995534
+02M343,The Peck Slip School,Elementary,343,K–5,6,1 Peck Slip,Financial District & Battery Park City,374,M343,40.708774,-74.002407
+02M347,The 47 American Sign Language & English Lower School,K-8,347,Pre-K–8,10,223 East 23 Street,Gramercy,182,M047,40.738374,-73.981329
+02M397,Spruce Street School,K-8,397,K–8,9,12 Spruce Street,Financial District & Battery Park City,446,M971,40.711321,-74.005473
+02M407,Institute for Collaborative Education,Grades 6-12,407,6–12,7,345 East 15Th Street,Gramercy,493,M475,40.732665,-73.98259
+02M408,Professional Performing Arts High School,Grades 6-12,408,6–12,7,328 West 48 Street,Hell's Kitchen,552,M017,40.761327,-73.988665
+02M413,School of the Future High School,Grades 6-12,413,6–12,7,127 East 22 Street,Gramercy,727,M660,40.739121,-73.985323
+02M422,Quest to Learn,Grades 6-12,422,6–12,7,351 West 18 Street,Chelsea & Flatiron,569,M440,40.743407,-74.00254
+02M442,"Ballet Tech, NYC Public School for Dance",K-8,442,4–8,5,890 Broadway,Chelsea & Flatiron,128,M905,40.738521,-73.989481
+02M527,P.S. 527 - East Side School for Social Action,Elementary,527,K–5,6,323 East 91 Street,Yorkville,436,M816,40.780652,-73.947856
+02M896,Lower Manhattan Community Middle School,Middle,896,6–8,3,26 Broadway,Financial District & Battery Park City,348,M282,40.705688,-74.013303

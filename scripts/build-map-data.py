@@ -8,6 +8,7 @@ Sources (data.cityofnewyork.us):
   elementary or middle report are kept, since the CEC covers district schools through grade 8.
   High schools and charter schools are outside its scope.
 - 2019-2020 School Locations (wg9x-4ke6): address, building and latitude/longitude.
+- Demographic Snapshot 2017-18 to 2021-22 (c7ru-d68s): total enrollment in the newest year, 2021-22.
 - School Districts (8ugf-3d8u) and Borough Boundaries (gthc-hcne): the outlines drawn on the map.
 
 Writes data/schools.csv and data/map-shapes.json.
@@ -44,7 +45,22 @@ def band(t):
     return None
 
 
+# The city's neighborhood tabulation areas, renamed to the names families use.
+NEIGHBORHOOD = {
+    "Hudson Yards-Chelsea-Flatiron-Union Square": "Chelsea & Flatiron",
+    "Lenox Hill-Roosevelt Island": "Lenox Hill",
+    "Battery Park City-Lower Manhattan": "Financial District & Battery Park City",
+    "Clinton": "Hell's Kitchen",
+    "West Village": "Greenwich Village",
+    "Upper East Side-Carnegie Hill": "Upper East Side",
+    "SoHo-TriBeCa-Civic Center-Little Italy": "SoHo & Tribeca",
+    "Turtle Bay-East Midtown": "Turtle Bay & Midtown East",
+    "Murray Hill-Kips Bay": "Murray Hill & Kips Bay",
+}
 loc = {x["system_code"]: x for x in get("wg9x-4ke6.json", **{"$where": "geographical_district_code='2'", "$limit": 1000})}
+enroll_rows = get("c7ru-d68s.json", **{"$select": "dbn,year,total_enrollment", "$where": "starts_with(dbn,'02M')", "$limit": 5000})
+enroll_year = max(x["year"] for x in enroll_rows)
+enrollment = {x["dbn"]: int(x["total_enrollment"]) for x in enroll_rows if x["year"] == enroll_year}
 GRADES = {"PK": "Pre-K", "0K": "K"}
 rows = []
 for dbn in sorted(types):
@@ -62,6 +78,9 @@ for dbn in sorted(types):
         "number": num.group(1) if num else str(int(dbn[3:])),
         "grades": f"{label(g[0])}–{label(g[-1])}", "grade_count": len(g),
         "address": re.sub(r"\s+", " ", l["primary_address_line_1"].replace("\xa0", " ")).title(),
+        "neighborhood": "Roosevelt Island" if "MAIN STREET" in l["primary_address_line_1"].upper() and l["nta_name"].endswith("Roosevelt Island")
+                        else NEIGHBORHOOD.get(l.get("nta_name", ""), l.get("nta_name", "")),
+        "enrollment": enrollment.get(dbn, ""),
         "building": l["primary_building_code"],
         "lat": round(float(l["latitude"]), 6), "lon": round(float(l["longitude"]), 6),
     })
@@ -70,6 +89,7 @@ with open("data/schools.csv", "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0]))
     w.writeheader(); w.writerows(rows)
 print(f"{len(rows)} schools from the {latest}-{int(latest) % 100 + 1:02d} reports")
+print(f"enrollment from {enroll_year} for {sum(1 for r in rows if r['enrollment'] != '')} of them")
 
 
 # ---------- outlines ----------
@@ -113,6 +133,7 @@ shapes = {
     "district": rings(geojson("8ugf-3d8u.geojson", schooldist="2"), 2e-6),
     "manhattan": rings(geojson("gthc-hcne.geojson", boroname="Manhattan"), 2e-6),
     "sources": {"schools": f"NYC DOE School Quality Reports {latest}-{int(latest) % 100 + 1:02d}; locations from 2019-2020 School Locations",
+                "enrollment": f"NYC DOE Demographic Snapshot, {enroll_year}",
                 "outlines": "NYC School Districts; Borough Boundaries"},
 }
 with open("data/map-shapes.json", "w") as f:
