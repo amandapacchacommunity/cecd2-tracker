@@ -6,37 +6,40 @@
 <title>CEC District 2 Resolution Tracker</title>
 <meta name="description" content="An independent tracker of Community Education Council District 2 (Manhattan) resolutions and votes.">
 <style>
-  /* Visual identity: a dusky city at golden hour with a bunch of balloons drifting past.
-     Pale haze sky, blue-gray towers, amber lit windows, muted balloon colors. */
+  /* Visual identity: the same city and balloons, painted in late-autumn light through branches.
+     Misty teal and blue-green, warm amber and gold light, rust and orange leaves, white blossoms,
+     touches of lavender and violet, dark brown branches. */
   :root {
-    --bg: #e9e9ee; --paper: #f8f7f4; --ink: #232833; --muted: #5d6372; --line: #dcdbe1;
-    /* City */
-    --sky-top: #e4e5ec; --sky-low: #d3d6df; --haze: #c9ccd6; --dusk: #8a909e; --tower: #5b6270; --tower-deep: #3e4452; --night: #262b36;
-    --window: #e8a93a; --window-glow: #f3cf6a; --window-ink: #8a5a0c;
+    --bg: #e6eeec; --paper: #f9f8f3; --ink: #1f2b2a; --muted: #566663; --line: #d3dedb;
+    /* City and sky */
+    --sky-top: #e3edea; --sky-low: #c3d8d3; --haze: #a9c4be; --dusk: #77968f; --tower: #4d6b66; --tower-deep: #2f4744; --night: #1b2a29;
+    --branch: #4a3426; --blossom: #fffaf0;
+    --window: #e9a93a; --window-glow: #fbe0a0; --window-ink: #8a5a0c;
     /* Balloons (decoration only; charts use the topic colors below) */
-    --b-teal: #1f7f86; --b-green: #2f6a3e; --b-olive: #6e6d2c; --b-chartreuse: #b3c23c; --b-rust: #a9472b; --b-plum: #6a3a5e; --b-blue: #2d5f93;
-    --link: #2d5f93; --threshold: #8a5a0c; --slate: #8a909e;
-    /* Topic colors: balloon hues, validated for colorblind separation of neighbors (light + dark). Fixed order, never cycled. */
-    --c-acad: #2a64b8; --c-equity: #c0532c; --c-health: #00917f; --c-ops: #d69a1f; --c-gov: #94417f; --c-adm: #5a8a1e;
-    --c-acad-ink: #fff; --c-equity-ink: #fff; --c-health-ink: #0c1f1c; --c-ops-ink: #2b1d02; --c-gov-ink: #fff; --c-adm-ink: #10180a;
+    --b-teal: #2f8a8a; --b-green: #3f8f78; --b-gold: #e6b23a; --b-cream: #f4ecdc; --b-rust: #b0482a; --b-violet: #6e5aa8; --b-lavender: #b7a3d6; --b-orange: #e07b2c;
+    --link: #1e6a7a; --threshold: #8a5a0c; --slate: #77968f;
+    /* Topic colors from the painting, validated for colorblind separation of neighbors (light + dark). Fixed order, never cycled. */
+    --c-acad: #1f72a0; --c-equity: #b8502a; --c-health: #2f8f6f; --c-ops: #d9a12a; --c-gov: #7458b0; --c-adm: #e07a2a;
+    --c-acad-ink: #fff; --c-equity-ink: #fff; --c-health-ink: #0e1f1a; --c-ops-ink: #2b1d02; --c-gov-ink: #fff; --c-adm-ink: #241204;
     --good: #2f7d4f; --critical: #b8352b;
     --pass: #2f7d4f; --pass-soft: #e0efe3; --fail: #b8352b; --fail-soft: #f7e0dc;
-    --abst: #8a6400; --abst-soft: #f8eccb; --gray-soft: #ecebef;
-    --shadow: 0 1px 0 rgba(30,34,46,.05), 0 2px 3px rgba(30,34,46,.08), 0 10px 18px -10px rgba(30,34,46,.30);
-    --shadow-lift: 0 1px 0 rgba(30,34,46,.05), 0 4px 6px rgba(30,34,46,.10), 0 16px 26px -12px rgba(30,34,46,.38);
+    --abst: #8a6400; --abst-soft: #f8eccb; --gray-soft: #e9efed;
+    --shadow: 0 1px 0 rgba(24,40,38,.05), 0 2px 3px rgba(24,40,38,.08), 0 10px 18px -10px rgba(24,40,38,.30);
+    --shadow-lift: 0 1px 0 rgba(24,40,38,.05), 0 4px 6px rgba(24,40,38,.10), 0 16px 26px -12px rgba(24,40,38,.38);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      /* The same city after dark: night sky, unlit towers, brighter windows and balloons. */
-      --bg: #171b24; --paper: #222834; --ink: #ecebf0; --muted: #a9adb9; --line: #343b49;
-      --sky-top: #141824; --sky-low: #262c3b; --haze: #39404f; --dusk: #4a5262; --tower: #313846; --tower-deep: #232935; --night: #12151c;
-      --window: #f0b84a; --window-glow: #ffd978; --window-ink: #f0c24b;
-      --b-teal: #2a9aa1; --b-green: #4f9a5e; --b-olive: #9a9846; --b-chartreuse: #c7d65a; --b-rust: #d0674a; --b-plum: #a76394; --b-blue: #5a8fca;
-      --link: #8fb8ea; --threshold: #f0c24b;
+      /* Dusk in the same painting: deep teal shadows, glowing gold, brighter leaves and blossoms. */
+      --bg: #121c1c; --paper: #1c2928; --ink: #e9efed; --muted: #a3b3b0; --line: #2e3e3c;
+      --sky-top: #0f1a1b; --sky-low: #1e3332; --haze: #2b4644; --dusk: #375652; --tower: #263b39; --tower-deep: #1a2928; --night: #0c1414;
+      --branch: #6a4a36; --blossom: #fff4dc;
+      --window: #f0b84a; --window-glow: #ffdc8a; --window-ink: #f0c24b;
+      --b-teal: #3aa3a3; --b-green: #4fb08f; --b-gold: #f0c24b; --b-cream: #f6efe0; --b-rust: #d0674a; --b-violet: #9a82e0; --b-lavender: #c6b4e6; --b-orange: #ec9246;
+      --link: #8fd0d6; --threshold: #f0c24b;
       --pass: #7fd3a0; --pass-soft: #1f3528; --fail: #f2948b; --fail-soft: #3d2222;
-      --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #2b313d;
-      --c-acad: #4f8de0; --c-equity: #e2704a; --c-health: #1fa898; --c-ops: #c49320; --c-gov: #c060a6; --c-adm: #7fae3a;
-      --c-acad-ink: #161a22; --c-equity-ink: #161a22; --c-health-ink: #161a22; --c-ops-ink: #161a22; --c-gov-ink: #161a22; --c-adm-ink: #161a22;
+      --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #243332;
+      --c-acad: #4a9bd0; --c-equity: #e0714a; --c-health: #3fb08a; --c-ops: #bf8f1e; --c-gov: #9a82e0; --c-adm: #dd8238;
+      --c-acad-ink: #14201f; --c-equity-ink: #14201f; --c-health-ink: #14201f; --c-ops-ink: #14201f; --c-gov-ink: #14201f; --c-adm-ink: #14201f;
       --good: #6fcf9a; --critical: #f2948b;
       --shadow: 0 1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.30), 0 10px 18px -10px rgba(0,0,0,.6);
       --shadow-lift: 0 1px 0 rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.35), 0 16px 26px -12px rgba(0,0,0,.7);
@@ -70,7 +73,7 @@
   .badge { display: inline-flex; align-items: stretch; margin-bottom: 12px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: var(--paper); }
   .badge .label { padding: 4px 10px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); border-left: 5px solid var(--window); }
   .stripe { height: 10px; border-radius: 6px; margin-top: 36px; box-shadow: var(--shadow);
-    background: linear-gradient(90deg, var(--tower-deep) 0 40%, var(--b-teal) 40% 50%, var(--b-green) 50% 60%, var(--window) 60% 70%, var(--b-rust) 70% 80%, var(--b-plum) 80% 90%, var(--b-blue) 90%); }
+    background: linear-gradient(90deg, var(--branch) 0 34%, var(--b-teal) 34% 45%, var(--b-green) 45% 56%, var(--window) 56% 67%, var(--b-orange) 67% 78%, var(--b-rust) 78% 89%, var(--b-violet) 89%); }
   .stripe + footer { margin-top: 12px; }
   .paper { background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); }
 
@@ -190,50 +193,81 @@
   .tip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
   .tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
   .tip .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--cat); display: inline-block; }
-  /* School year view */
+  /* Countdown in the banner */
+  .banner { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .banner .info { flex: 1 1 380px; }
+  .countdown { flex: 0 0 auto; text-align: center; padding: 10px 16px; border-radius: 12px; background: var(--gray-soft); min-width: 190px;
+    box-shadow: inset 0 0 0 2px var(--window); }
+  .countdown b { display: block; font-size: 1.35rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .countdown small { display: block; font-size: .78rem; color: var(--muted); }
+  .countdown.soon { background: var(--window); }
+  .countdown.soon b, .countdown.soon small { color: #2b1d02; }
+
+  /* School year timeline */
   .yr-summary { margin: 10px 0 4px; font-weight: 600; max-width: 720px; }
   .yr-fresh { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--gray-soft); border-left: 5px solid var(--window); font-size: .9rem; }
   .yr-fresh button { font: inherit; font-weight: 700; border: 0; background: none; color: var(--link); text-decoration: underline; cursor: pointer; padding: 0; }
-  .yr-key { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font-style: normal; font-size: .72rem; font-weight: 800; }
+  .yr-key { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: .7rem; font-weight: 800; }
   .yr-key.pass { background: var(--pass); color: var(--paper); }
-  .yr-key.fail { box-shadow: inset 0 0 0 2px var(--fail); color: var(--fail); }
+  .yr-key.fail { background: var(--paper); box-shadow: inset 0 0 0 2px var(--fail); color: var(--fail); }
   .yr-key.pend { background: var(--pass-soft); color: var(--pass); outline: 2px dashed var(--pass); outline-offset: -2px; }
-  .yr-key.run { width: 22px; height: 6px; border-radius: 3px; background: var(--window); }
-  .yr-grid { list-style: none; margin: 12px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr)); gap: 6px; }
-  .yr-month { display: flex; flex-direction: column; gap: 6px; padding: 8px 5px; border-radius: 10px; background: var(--gray-soft); min-height: 170px; }
-  .yr-month.now { box-shadow: inset 0 0 0 2px var(--window); }
-  .yr-month.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
-  .yr-month.future.now { box-shadow: inset 0 0 0 2px var(--window); }
-  .yr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 0 3px; font-size: .85rem; }
-  .yr-now { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--window-ink); }
-  .yr-tiles { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .yr-tile { display: flex; align-items: center; gap: 5px; width: 100%; padding: 4px 6px 4px 9px; border: 0; border-radius: 6px; font: inherit;
-    font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; text-align: left; position: relative; overflow: hidden; }
-  .yr-tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--cat); }
-  .yr-tile .g { width: 14px; text-align: center; }
-  .yr-tile.pass { background: var(--pass); color: var(--paper); }
-  .yr-tile.fail { background: var(--paper); color: var(--fail); box-shadow: inset 0 0 0 2px var(--fail); }
-  .yr-tile.pend { background: var(--pass-soft); color: var(--pass); outline: 2px dashed var(--pass); outline-offset: -2px; }
-  .yr-tile.wait { background: var(--paper); color: var(--muted); outline: 2px dashed var(--muted); outline-offset: -2px; }
-  .yr-tile:hover { box-shadow: var(--shadow-lift); }
-  .yr-tile.fail:hover { box-shadow: inset 0 0 0 2px var(--fail), var(--shadow-lift); }
-  .yr-tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-  .yr-empty { font-size: .72rem; color: var(--muted); padding: 2px 3px; }
-  .yr-empty.next { font-weight: 700; color: var(--window-ink); }
-  .yr-foot { display: flex; flex-direction: column; gap: 3px; padding: 0 3px; font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 38px; }
-  .yr-foot .yr-run { color: var(--ink); font-weight: 700; }
-  .yr-bar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  .yr-bar i { display: block; height: 100%; border-radius: 3px; background: var(--window); }
+  .yr-key.today { width: 2px; height: 18px; border-radius: 0; background: var(--ink); }
+  .yr-key.pin { width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--window); }
+
+  .timeline { --track: 230px; position: relative; height: 290px; margin: 14px 6px 4px; }
+  .tl-track { position: absolute; left: 0; right: 0; top: var(--track); height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .tl-done { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); border-radius: 4px;
+    background: linear-gradient(90deg, var(--b-teal), var(--b-green) 45%, var(--window)); }
+  .tl-month { position: absolute; left: var(--p); top: calc(var(--track) + 14px); border: 0; background: none; font: inherit; font-size: .8rem; font-weight: 700;
+    color: var(--ink); padding: 2px 4px; margin-left: -4px; cursor: default; border-radius: 6px; }
+  .tl-month::before { content: ""; position: absolute; left: 4px; top: -12px; width: 1px; height: 10px; background: var(--muted); }
+  .tl-month.future { color: var(--muted); font-weight: 600; }
+  .tl-month:hover, .tl-month:focus-visible { background: var(--gray-soft); }
+  .tl-meet { position: absolute; left: var(--p); bottom: calc(100% - var(--track) + 6px); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tl-stack { display: flex; flex-direction: column-reverse; gap: 4px; align-items: center; }
+  .tl-date { font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; order: 2; }
+  .tl-res { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 8px 0 5px; border: 0; border-radius: 13px; font: inherit;
+    font-size: .74rem; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; }
+  .tl-res .g { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: .66rem; }
+  .tl-res.pass { background: var(--pass); color: var(--paper); }
+  .tl-res.pass .g { background: var(--paper); color: var(--pass); }
+  .tl-res.fail { background: var(--paper); color: var(--fail); box-shadow: inset 0 0 0 2px var(--fail); }
+  .tl-res.pend { background: var(--pass-soft); color: var(--pass); outline: 2px dashed var(--pass); outline-offset: -2px; }
+  .tl-res.wait { background: var(--paper); color: var(--muted); outline: 2px dashed var(--muted); outline-offset: -2px; }
+  .tl-res:hover { box-shadow: var(--shadow-lift); transform: translateY(-1px); }
+  .tl-res.fail:hover { box-shadow: inset 0 0 0 2px var(--fail), var(--shadow-lift); }
+  .tl-res:focus-visible, .tl-pin:focus-visible, .tl-month:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .tl-today { position: absolute; left: var(--p); top: 6px; height: calc(var(--track) + 52px); width: 0; border-left: 2px solid var(--ink); pointer-events: none; }
+  .tl-today span { position: absolute; bottom: -4px; left: 6px; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .tl-pin { position: absolute; left: var(--p); top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+    padding: 6px 10px; border: 0; border-radius: 10px 10px 10px 2px; background: var(--window); color: #2b1d02; font: inherit; text-align: left;
+    cursor: default; box-shadow: var(--shadow); white-space: nowrap; }
+  .tl-pin b { font-size: .78rem; }
+  .tl-pin span { font-size: .74rem; }
+  .tl-pin::after { content: ""; position: absolute; left: 0; top: 100%; height: calc(var(--track) - 44px); border-left: 2px dashed var(--window); }
+  .tl-pin.flip { transform: translateX(-100%); border-radius: 10px 10px 2px 10px; align-items: flex-end; text-align: right; }
+  .tl-pin.flip::after { left: auto; right: 0; }
   @media (prefers-reduced-motion: no-preference) {
-    .yr-tile { animation: rise .35s ease-out both; animation-delay: calc(var(--i, 0) * 40ms + var(--d, 0) * 30ms); }
-    .yr-bar i { transition: width .6s ease-out; }
+    .tl-res { animation: rise .35s ease-out both; animation-delay: calc(var(--i, 0) * 45ms + var(--d, 0) * 35ms); transition: transform .15s ease; }
+    .tl-done { transition: width .8s ease-out; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @media (max-width: 700px) {
-    .yr-grid { grid-template-columns: 1fr; }
-    .yr-month { display: grid; grid-template-columns: 54px 1fr 84px; align-items: start; min-height: 0; }
-    .yr-tiles { flex-direction: row; flex-wrap: wrap; }
-    .yr-tile { width: auto; }
+
+  /* Phones: the timeline runs top to bottom */
+  @media (max-width: 640px) {
+    .timeline { --track: 54px; height: 820px; margin: 14px 0 4px; }
+    .tl-track { left: var(--track); right: auto; top: 0; bottom: 0; width: 8px; height: auto; }
+    .tl-done { width: 100%; height: var(--p); bottom: auto; background: linear-gradient(180deg, var(--b-teal), var(--b-green) 45%, var(--window)); }
+    .tl-month { left: 0; top: var(--p); margin: -2px 0 0; }
+    .tl-month::before { left: auto; right: -12px; top: 9px; width: 10px; height: 1px; }
+    .tl-meet { left: calc(var(--track) + 18px); top: var(--p); bottom: auto; transform: translateY(-13px); flex-direction: row; align-items: center; gap: 6px; }
+    .tl-stack { flex-direction: row; flex-wrap: wrap; max-width: calc(100vw - 150px); }
+    .tl-date { order: -1; width: 40px; }
+    .tl-today { left: calc(var(--track) - 10px); top: var(--p); width: auto; right: 0; height: 0; border-left: 0; border-top: 2px solid var(--ink); }
+    .tl-today span { bottom: 2px; left: auto; right: 0; }
+    .tl-pin, .tl-pin.flip { left: auto; right: 0; top: var(--p); transform: translateY(-50%); border-radius: 10px; align-items: flex-end; text-align: right; }
+    .tl-pin::after, .tl-pin.flip::after { display: none; }
   }
   footer { margin-top: 36px; font-size: .8rem; color: var(--muted); }
   .hidden { display: none; }
@@ -249,21 +283,22 @@
   <svg id="layers" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 </header>
 <div class="wrap">
-  <section class="banner paper" id="banner" aria-live="polite"></section>
+  <section class="banner paper" id="banner"></section>
   <section class="stats" id="stats"></section>
 
-  <h2 class="section">Resolutions by topic · tap a layer to filter</h2>
-  <div class="strata" id="strata"></div>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="resolutions">Resolutions</button>
-    <button role="tab" aria-selected="false" data-tab="year">School year</button>
+    <button role="tab" aria-selected="true" data-tab="year">School year</button>
+    <button role="tab" aria-selected="false" data-tab="resolutions">Resolutions</button>
     <button role="tab" aria-selected="false" data-tab="trends">Trends</button>
     <button role="tab" aria-selected="false" data-tab="members">Members</button>
     <button role="tab" aria-selected="false" data-tab="about">How to read this</button>
   </nav>
 
-  <section id="tab-resolutions">
+  <section id="tab-resolutions" class="hidden">
+    <h2 class="section">Resolutions by topic · tap a layer to filter</h2>
+    <div class="strata" id="strata"></div>
+    <div style="height: 16px"></div>
     <div class="filters">
       <input id="q" type="search" placeholder="Search titles and notes…" aria-label="Search">
       <select id="f-grade" aria-label="Grade level"><option value="">All grade levels</option></select>
@@ -274,12 +309,12 @@
     <div id="list"></div>
   </section>
 
-  <section id="tab-year" class="hidden">
+  <section id="tab-year">
     <div class="chartcard paper" id="school-year">
       <div class="charthead">
         <div>
-          <h3>The school year, month by month</h3>
-          <p class="sub">Every resolution the council voted on, in the month it was voted on. Tap one to see the vote.</p>
+          <h3>The school year at a glance</h3>
+          <p class="sub">Every resolution, on the day the council voted on it. Hover, focus or tap one for the full vote.</p>
         </div>
         <div class="seg" role="group" aria-label="School year" id="year-pick"></div>
       </div>
@@ -289,10 +324,10 @@
         <span><i class="yr-key pass">✓</i>Passed</span>
         <span><i class="yr-key fail">✕</i>Failed</span>
         <span><i class="yr-key pend">✓</i>Passed, final tally pending</span>
-        <span><i class="yr-key run"></i>Passed so far this school year</span>
+        <span><i class="yr-key today"></i>Today</span>
+        <span><i class="yr-key pin"></i>Next meeting</span>
       </div>
-      <ol class="yr-grid" id="year-grid" aria-label="Resolutions by month"></ol>
-      <div class="legend" id="year-topics" aria-label="Topic colors (left edge of each tile)"><span>Topic, on each tile's left edge:</span></div>
+      <div class="timeline" id="timeline" role="group" aria-label="School year timeline"></div>
       <details class="tableview"><summary>Show as list</summary><div id="year-table"></div></details>
     </div>
   </section>
@@ -333,7 +368,6 @@
       <div class="legend"><span><i class="dot fill"></i>Passed</span><span><i class="dot ring"></i>Failed</span><span><i class="dot fill pend"></i>Passed, tally pending</span></div>
       <div class="chart" id="chart-threads"></div>
     </div>
-    <div class="tip" id="tip" role="status" hidden></div>
   </section>
 
   <section id="tab-members" class="hidden">
@@ -373,12 +407,13 @@
     <ul id="links"></ul>
   </section>
 
+  <div class="tip" id="tip" role="status" hidden></div>
   <div class="stripe" aria-hidden="true"></div>
   <footer id="footer"></footer>
 </div>
 
-<script src="trends.js?v=2026-12-12"></script>
-<script src="year.js?v=2026-12-12"></script>
+<script src="trends.js?v=2026-12-12b"></script>
+<script src="year.js?v=2026-12-12b"></script>
 <script>
 (function () {
   "use strict";
@@ -469,22 +504,27 @@
         x += w + (rand() < 0.3 ? 4 : 0);
       }
     });
+    // Specks of white blossom and gold light drifting in the sky.
+    for (let i = 0; i < 60; i++) {
+      add("circle", { cx: (rand() * W).toFixed(1), cy: (rand() * 95).toFixed(1), r: (0.8 + rand() * 2.2).toFixed(1),
+        style: `fill: var(${rand() < 0.6 ? "--blossom" : "--window-glow"}); opacity: ${(0.35 + rand() * 0.5).toFixed(2)}` });
+    }
     // Balloons: a cluster tied low on the right, plus a few strays rising.
-    const hues = ["--b-teal", "--b-green", "--b-olive", "--b-chartreuse", "--b-rust", "--b-plum", "--b-blue"];
+    const hues = ["--b-teal", "--b-rust", "--b-gold", "--b-cream", "--b-orange", "--b-violet", "--b-lavender", "--b-green"];
     const knot = { x: 690, y: 150 };
     const placed = [];
     for (let i = 0; i < 26; i++) {
       const cx = 610 + rand() * 160, cy = 52 + rand() * 62;
       placed.push([cx, cy, hues[i % hues.length]]);
     }
-    placed.push([520, 30, "--b-teal"], [1010, 24, "--b-olive"], [560, 66, "--b-green"], [880, 58, "--b-blue"]);
+    placed.push([520, 30, "--b-teal"], [1010, 24, "--b-gold"], [560, 66, "--b-rust"], [880, 58, "--b-lavender"]);
     placed.sort((a, b) => a[1] - b[1]);
     placed.forEach(([cx, cy, hue], i) => {
       const g = add("g", { class: "balloon" });
       const stray = cx < 600 || cx > 780;
       const ex = stray ? cx + (rand() - 0.5) * 30 : knot.x, ey = stray ? cy + 46 : knot.y;
       add("path", { d: `M${cx.toFixed(1)} ${(cy + 10).toFixed(1)} Q${((cx + ex) / 2 + 8).toFixed(1)} ${((cy + ey) / 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-        fill: "none", style: "stroke: var(--dusk); stroke-width: .8; opacity: .8" }, g);
+        fill: "none", style: "stroke: var(--branch); stroke-width: .8; opacity: .85" }, g);
       add("ellipse", { cx: cx.toFixed(1), cy: cy.toFixed(1), rx: 8.5, ry: 10.5, style: `fill: var(${hue})` }, g);
       add("ellipse", { cx: (cx - 3).toFixed(1), cy: (cy - 4).toFixed(1), rx: 2.2, ry: 3.2, style: "fill: #fff; opacity: .22" }, g);
     });
@@ -507,14 +547,15 @@
     // Banner
     const nm = meta.next_meeting;
     const banner = document.getElementById("banner");
-    banner.append(
+    banner.append(el("div", { class: "info" },
       el("div", { class: "kicker", text: "Next meeting" }),
       el("div", { class: "when", text: nm.date }),
       el("div", { text: nm.label + " · " + nm.place }),
       el("div", { class: "small" },
         el("a", { href: nm.zoom, text: "Join on Zoom" }), " · ",
         el("a", { href: meta.speaker_signup, text: "Sign up to speak" }),
-        nm.note ? el("div", { text: nm.note }) : null)
+        nm.note ? el("div", { text: nm.note }) : null)),
+      el("div", { class: "countdown", id: "countdown", role: "timer", "aria-label": "Time until the next meeting" }, el("b"), el("small"))
     );
 
     // Stats
@@ -522,10 +563,10 @@
     const failed = resolutions.filter(r => r.result.startsWith("Failed")).length;
     const unanimous = resolutions.filter(r => r.yes !== "" && r.no === "0" && r.abstain === "0").length;
     const stats = document.getElementById("stats");
-    [[resolutions.length, "resolutions tracked", ["--b-blue", "--b-teal", "--haze"]],
-     [passed, "passed", ["--b-green", "--b-chartreuse", "--window"]],
-     [failed, "failed", ["--b-rust", "--b-plum", "--haze"]],
-     [unanimous, "passed with no dissent", ["--tower-deep", "--window", "--window-glow"]]]
+    [[resolutions.length, "resolutions tracked", ["--b-teal", "--b-lavender", "--haze"]],
+     [passed, "passed", ["--b-green", "--window", "--window-glow"]],
+     [failed, "failed", ["--b-rust", "--b-orange", "--haze"]],
+     [unanimous, "passed with no dissent", ["--branch", "--b-violet", "--b-lavender"]]]
       .forEach(([n, l, c]) => {
         const s = el("div", { class: "stat paper" }, el("b", { text: String(n) }), el("span", { text: l }));
         const v = x => x.startsWith("--") ? `var(${x})` : x;
@@ -645,7 +686,7 @@
     const links = document.getElementById("links");
     meta.links.forEach(l => links.append(el("li", {}, el("a", { href: l.url, text: l.label }))));
     document.getElementById("footer").textContent =
-      "An independent project. Not affiliated with CEC District 2, NYC Public Schools, any school or PTA, or any government agency. Last updated " + fmtDate(meta.last_updated) + ". Colors: a city at dusk, lit windows and balloons.";
+      "An independent project. Not affiliated with CEC District 2, NYC Public Schools, any school or PTA, or any government agency. Last updated " + fmtDate(meta.last_updated) + ". Colors: a city and balloons in late-autumn light, with misty teal, gold, rust leaves and white blossoms.";
   }).catch(err => {
     document.getElementById("list").textContent = "Couldn't load the tracker data. If you opened this file directly, view it through GitHub Pages or a local web server instead.";
     console.error(err);
@@ -657,6 +698,9 @@
     ["resolutions", "year", "trends", "members", "about"].forEach(t =>
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
   }));
+  // Links to a single resolution or a filtered list open the Resolutions tab instead of the School year.
+  if (/^#\d+$/.test(location.hash) || /[?&](grade|category)=/.test(location.search))
+    document.querySelector('nav.tabs button[data-tab="resolutions"]').click();
 })();
 </script>
 </body>

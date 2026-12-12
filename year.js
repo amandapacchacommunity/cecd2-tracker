@@ -1,5 +1,6 @@
-// School year tab: one column per month of the school year, one tile per resolution.
-// Built from data/resolutions.csv, so a new row shows up here as soon as it's committed.
+// School year tab: a timeline of the school year with every resolution placed on the day it was voted on,
+// a "today" marker, and a live countdown to the next council meeting.
+// Built from data/resolutions.csv and data/meta.json, so new rows show up without touching this file.
 (function () {
   "use strict";
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -7,117 +8,172 @@
   const SHORT = { "Academics & Programs": "Academics", "Equity & Inclusion": "Equity", "Health & Safety": "Health & Safety",
                   "Operations & Facilities": "Operations", "Governance & Admin": "Governance", "Admissions & Enrollment": "Admissions" };
 
-  let R = [], catColor, meta = {}, year = null;
+  let R = [], meta = {}, year = null;
   const K = () => window.TrendsKit;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
-  // A school year runs July to June. July and August only show when the council voted then.
+  // A school year runs July to June. The timeline starts in September unless the council voted in July or August.
   const syOf = d => { const [y, m] = d.split("-").map(Number); return m >= 7 ? y : y - 1; };
   const syLabel = y => `${y}–${String(y + 1).slice(2)}`;
-  const key = (y, m) => `${y}-${String(m).padStart(2, "0")}`;
-  const todayKey = () => { const t = new Date(); return key(t.getFullYear(), t.getMonth() + 1); };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dayNum = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
 
-  function monthsOf(y) {
-    const out = [];
-    for (const m of [7, 8]) if (R.some(r => r.date.startsWith(key(y, m)))) out.push(key(y, m));
-    for (let m = 9; m <= 12; m++) out.push(key(y, m));
-    for (let m = 1; m <= 6; m++) out.push(key(y + 1, m));
-    return out;
+  // ---------- next meeting ----------
+  // A wall-clock time in New York, as a real moment, whatever the reader's own time zone.
+  function nyTime(y, mo, d, h, mi) {
+    const guess = Date.UTC(y, mo - 1, d, h, mi);
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23",
+      year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+      .formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+    const shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+    return new Date(guess + (guess - shown));
   }
-
-  // "Tuesday, December 15, 2026 · 6:30 PM" -> { key: "2026-12", day: 15 }
-  function nextMeeting() {
+  // "Tuesday, December 15, 2026 · 6:30 PM" -> { when: Date, day: "2026-12-15", short: "Dec 15" }
+  function meeting() {
     const t = meta.next_meeting && meta.next_meeting.date;
     const m = t && t.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/);
     if (!m) return null;
-    const mm = FULL.indexOf(m[1]) + 1, k = key(Number(m[3]), mm);
-    return k >= todayKey() ? { key: k, label: `${MONTHS[mm - 1]} ${m[2]}` } : null;
+    const mo = FULL.indexOf(m[1]) + 1, d = Number(m[2]), y = Number(m[3]);
+    const tm = t.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    let h = 18, mi = 30;
+    if (tm) { h = Number(tm[1]) % 12 + (tm[3].toUpperCase() === "PM" ? 12 : 0); mi = Number(tm[2]); }
+    return { when: nyTime(y, mo, d, h, mi), day: `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`, short: `${MONTHS[mo - 1]} ${d}` };
+  }
+  function countdown(mt) {
+    if (!mt) return { big: "Date to come", small: "The next meeting date hasn't been posted yet." };
+    const ms = mt.when - Date.now();
+    if (ms < -3 * 3600000) return { big: "Date to come", small: "The last meeting has passed. The next date will be posted soon." };
+    if (ms <= 0) return { big: "Happening now", small: "under way now", soon: true };
+    const mins = Math.floor(ms / 60000), days = Math.floor(mins / 1440), hrs = Math.floor(mins % 1440 / 60), m = mins % 60;
+    const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    const big = days >= 1 ? `${pl(days, "day")}, ${pl(hrs, "hour")}` : hrs >= 1 ? `${pl(hrs, "hour")}, ${pl(m, "minute")}` : pl(Math.max(1, m), "minute");
+    return { big, small: days >= 1 ? `in ${pl(days, "day")}` : `in ${big}`, soon: days < 1 };
   }
 
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  // ---------- results ----------
   const state = r => K().pending(r) && K().passed(r) ? "pend" : K().passed(r) ? "pass" : K().pending(r) ? "wait" : "fail";
   const GLYPH = { pass: "✓", fail: "✕", pend: "✓", wait: "…" };
   const WORD = { pass: "Passed", fail: "Failed", pend: "Passed, tally pending", wait: "Pending" };
 
+  // Hover with a mouse, focus with a keyboard, first tap on a phone: all show the same details.
+  function hoverable(node, html, open) {
+    node.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") K().showTip(html(), e.clientX, e.clientY); });
+    node.addEventListener("pointermove", e => { if (e.pointerType === "mouse") K().showTip(html(), e.clientX, e.clientY); });
+    node.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") K().hideTip(); });
+    node.addEventListener("focus", () => { const p = node.getBoundingClientRect(); K().showTip(html(), p.right, p.bottom); });
+    node.addEventListener("blur", () => K().hideTip());
+    if (open) {
+      K().tapOpen(node, open, e => K().showTip(html(), e.clientX, e.clientY));
+      node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); K().openResolution(open); } });
+    } else {
+      node.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") K().showTip(html(), e.clientX, e.clientY); });
+    }
+  }
+
   function render() {
-    const host = document.getElementById("year-grid");
+    const host = document.getElementById("timeline");
     if (!host || !R.length) return;
-    const months = monthsOf(year);
-    const now = todayKey(), nm = nextMeeting();
     const inYear = R.filter(r => syOf(r.date) === year);
+    const early = inYear.some(r => ["07", "08"].includes(r.date.slice(5, 7)));
+    const start = `${year}-${early ? "07" : "09"}-01`, end = `${year + 1}-07-01`;
+    const span = dayNum(end) - dayNum(start);
+    const pos = s => Math.max(0, Math.min(100, (dayNum(s) - dayNum(start)) / span * 100));
+    const today = iso(new Date()), mt = meeting();
     host.replaceChildren();
-    host.style.setProperty("--n", months.length);
 
+    // Track, filled up to today
+    const track = el("div", "tl-track");
+    const done = el("i", "tl-done"); done.style.setProperty("--p", pos(today) + "%");
+    track.append(done); host.append(track);
+
+    // Months: label, with a hover summary of that month's votes
+    for (let d = new Date(start + "T00:00"); iso(d) < end; d.setMonth(d.getMonth() + 1)) {
+      const key = iso(d).slice(0, 7), mo = d.getMonth(), yr = d.getFullYear();
+      const rs = inYear.filter(r => r.date.startsWith(key));
+      const b = el("button", "tl-month" + (iso(d) > today ? " future" : ""), MONTHS[mo]);
+      b.type = "button"; b.style.setProperty("--p", pos(iso(d)) + "%");
+      b.setAttribute("aria-label", `${FULL[mo]}: ${rs.length ? rs.length + " resolutions, " + rs.filter(K().passed).length + " passed" : "no votes"}`);
+      hoverable(b, () => {
+        let h = `<b>${FULL[mo]} ${yr}</b>`;
+        if (!rs.length) return h + `<div class="t-meta">${key > today.slice(0, 7) ? "Still ahead." : "No resolutions voted on."}</div>`;
+        const np = rs.filter(K().passed).length;
+        h += `<div class="t-meta">${rs.length} voted on · ${np} passed${rs.length - np ? " · " + (rs.length - np) + " failed" : ""}</div><ul>`;
+        h += rs.map(r => `<li><b style="display:inline">#${r.number}</b> ${K().esc(r.title.length > 60 ? r.title.slice(0, 58) + "…" : r.title)} <span class="t-pill ${K().passed(r) ? "t-pass" : "t-fail"}">${WORD[state(r)]}</span></li>`).join("");
+        return h + "</ul>";
+      });
+      host.append(b);
+    }
+
+    // Meetings: one stack of resolutions per voting date
+    const dates = [...new Set(inYear.map(r => r.date))];
     let running = 0;
-    const totalPassed = inYear.filter(r => K().passed(r)).length;
-    months.forEach((k, i) => {
-      const [yy, mm] = k.split("-").map(Number);
-      const rs = inYear.filter(r => r.date.startsWith(k));
-      const np = rs.filter(r => K().passed(r)).length;
-      running += np;
-      const future = k > now;
-      const col = el("li", "yr-month" + (future ? " future" : "") + (k === now ? " now" : ""));
-      col.style.setProperty("--i", i);
-      const head = el("div", "yr-head");
-      head.append(el("b", null, MONTHS[mm - 1]));
-      if (k === now) head.append(el("span", "yr-now", "Now"));
-      col.append(head);
-
-      const tiles = el("div", "yr-tiles");
+    dates.forEach((day, gi) => {
+      const rs = inYear.filter(r => r.date === day);
+      running += rs.filter(K().passed).length;
+      const soFar = running;
+      const g = el("div", "tl-meet"); g.style.setProperty("--p", pos(day) + "%"); g.style.setProperty("--i", gi);
+      const [, m, d] = day.split("-").map(Number);
+      const stack = el("div", "tl-stack");
       rs.forEach((r, j) => {
         const st = state(r);
-        const b = el("button", "yr-tile " + st);
-        b.type = "button";
-        b.style.setProperty("--cat", catColor(r.category)[0]);
-        b.style.setProperty("--d", j);
+        const b = el("button", "tl-res " + st); b.type = "button"; b.style.setProperty("--d", j);
         b.setAttribute("aria-label", `#${r.number}: ${r.title}. ${SHORT[r.category] || r.category}. ${WORD[st]}${r.yes !== "" ? ", " + r.yes + " to " + r.no : ""}. Open resolution.`);
         b.append(el("span", "g", GLYPH[st]), el("span", "n", "#" + r.number));
-        const html = K().detail(r, `<div class="t-k">${MONTHS[mm - 1]} ${yy}</div>${rs.length} resolution${rs.length > 1 ? "s" : ""} this month · ${running} passed so far in ${syLabel(year)}`);
-        b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") K().showTip(html, e.clientX, e.clientY); });
-        b.addEventListener("pointermove", e => { if (e.pointerType === "mouse") K().showTip(html, e.clientX, e.clientY); });
-        b.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") K().hideTip(); });
-        b.addEventListener("focus", () => { const p = b.getBoundingClientRect(); K().showTip(html, p.right, p.top); });
-        b.addEventListener("blur", () => K().hideTip());
-        K().tapOpen(b, r.number, e => K().showTip(html, e.clientX, e.clientY));
-        b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); K().openResolution(r.number); } });
-        tiles.append(b);
+        hoverable(b, () => K().detail(r, `<div class="t-k">${K().fullDate(day)} meeting</div>${soFar} passed so far in ${syLabel(year)}`), r.number);
+        stack.append(b);
       });
-      if (!rs.length) {
-        const label = nm && nm.key === k ? `Meeting ${nm.label}` : future ? "Upcoming" : "No votes";
-        tiles.append(el("span", "yr-empty" + (nm && nm.key === k ? " next" : ""), label));
-      }
-      col.append(tiles);
-
-      const foot = el("div", "yr-foot");
-      if (!future || rs.length) {
-        foot.append(el("span", "yr-add", rs.length ? (np ? `+${np} passed` : "none passed") : ""));
-        const bar = el("span", "yr-bar"); const fill = el("i");
-        fill.style.width = totalPassed ? (running / totalPassed * 100) + "%" : "0";
-        bar.append(fill);
-        foot.append(bar, el("span", "yr-run", `${running} so far`));
-      }
-      col.append(foot);
-      host.append(col);
+      g.append(stack, el("span", "tl-date", `${MONTHS[m - 1]} ${d}`));
+      host.append(g);
     });
 
-    // Headline in plain words
+    // Today
+    if (today >= start && today < end) {
+      const t = el("div", "tl-today"); t.style.setProperty("--p", pos(today) + "%");
+      t.append(el("span", null, "Today"));
+      host.append(t);
+    }
+
+    // Next meeting pin, with the countdown
+    if (mt && mt.day >= start && mt.day < end && mt.when - Date.now() > -3 * 3600000) {
+      const pin = el("button", "tl-pin" + (pos(mt.day) > 70 ? " flip" : "")); pin.type = "button"; pin.style.setProperty("--p", pos(mt.day) + "%");
+      const c = countdown(mt);
+      pin.append(el("b", null, `Next meeting · ${mt.short}`), el("span", "tl-pin-cd", c.small));
+      pin.setAttribute("aria-label", `Next meeting ${meta.next_meeting.date}, ${c.small}. ${meta.next_meeting.place}.`);
+      hoverable(pin, () => {
+        const n = meta.next_meeting, cc = countdown(mt);
+        return `<div class="t-k">Next meeting</div><div class="t-title">${K().esc(n.label)}</div><div>${K().esc(n.date)}</div>` +
+          `<div class="t-meta">${K().esc(n.place)}</div><div class="t-sec"><b style="display:inline">${cc.big}</b> to go</div>` +
+          (n.note ? `<div class="t-sec t-meta">${K().esc(n.note)}</div>` : "") + `<div class="t-hint">Zoom and speaker sign-up links are in the countdown above.</div>`;
+      });
+      host.append(pin);
+    }
+
+    // Plain-language summary
     const np = inYear.filter(r => state(r) === "pass").length, pend = inYear.filter(r => state(r) === "pend").length;
-    const nf = inYear.filter(r => state(r) === "fail").length, wait = inYear.filter(r => state(r) === "wait").length;
-    const last = inYear[inYear.length - 1];
+    const nf = inYear.filter(r => state(r) === "fail").length;
     const parts = [`${np + pend} passed`, `${nf} failed`];
     if (pend) parts.push(`${pend} of the passed still waiting on a final tally`);
-    if (wait) parts.push(`${wait} pending`);
-    let sum = inYear.length
-      ? `${syLabel(year)}${months[months.length - 1] < now ? " school year" : " so far"}: ${inYear.length} resolution${inYear.length > 1 ? "s" : ""} voted on, ${parts.join(", ")}. Most recent vote: ${K().fullDate(last.date)}.`
+    document.getElementById("year-summary").textContent = inYear.length
+      ? `${syLabel(year)}${end <= today ? " school year" : " so far"}: ${inYear.length} resolution${inYear.length > 1 ? "s" : ""} voted on, ${parts.join(", ")}.`
       : `${syLabel(year)}: no resolutions recorded yet.`;
-    if (nm && syOf(nm.key + "-01") === year) sum += ` Next meeting: ${meta.next_meeting.date}.`;
-    document.getElementById("year-summary").textContent = sum;
 
-    // Accessible list version
-    const rows = inYear.map(r => `<tr><td>${FULL[Number(r.date.slice(5, 7)) - 1]}</td><td class="n">#${r.number}</td><td>${K().esc(r.title)}</td><td>${K().esc(SHORT[r.category] || r.category)}</td><td>${WORD[state(r)]}${r.yes !== "" ? " " + r.yes + "–" + r.no : ""}</td></tr>`).join("");
+    // List version
+    const rows = inYear.map(r => `<tr><td>${K().fullDate(r.date)}</td><td class="n">#${r.number}</td><td>${K().esc(r.title)}</td><td>${K().esc(SHORT[r.category] || r.category)}</td><td>${WORD[state(r)]}${r.yes !== "" ? " " + r.yes + "–" + r.no : ""}</td></tr>`).join("");
     document.getElementById("year-table").innerHTML = inYear.length
-      ? `<div class="tablewrap"><table><thead><tr><th>Month</th><th>#</th><th>Resolution</th><th>Topic</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : "";
-
+      ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>#</th><th>Resolution</th><th>Topic</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : "";
     document.querySelectorAll("#year-pick button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.year) === year)));
+  }
+
+  // Countdown in the banner, refreshed every 30 seconds.
+  function tick() {
+    const box = document.getElementById("countdown");
+    if (!box) return;
+    const c = countdown(meeting());
+    box.querySelector("b").textContent = c.big;
+    box.querySelector("small").textContent = c.big === "Date to come" ? c.small : c.big === "Happening now" ? "The meeting is under way." : "until the next council meeting";
+    box.classList.toggle("soon", !!c.soon);
+    const cd = document.querySelector(".tl-pin-cd");
+    if (cd) cd.textContent = c.small;
   }
 
   // Check for newly recorded resolutions every few minutes while the page is open.
@@ -129,13 +185,13 @@
     }).catch(() => {});
     check();
     setInterval(() => { if (!document.hidden) check(); }, 5 * 60 * 1000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { check(); tick(); } });
     document.getElementById("year-reload").addEventListener("click", () => location.reload());
   }
 
   window.renderYear = function (resolutions, cc, m) {
     R = resolutions.slice().sort((a, b) => a.date.localeCompare(b.date) || Number(a.number) - Number(b.number));
-    catColor = cc; meta = m || {};
+    meta = m || {};
     const t = new Date(), current = (t.getMonth() + 1) >= 7 ? t.getFullYear() : t.getFullYear() - 1;
     const years = [...new Set(R.map(r => syOf(r.date)))];
     if (!years.includes(current) && current > Math.max(...years)) years.push(current);
@@ -151,14 +207,8 @@
       pick.append(b);
     });
 
-    const legend = document.getElementById("year-topics");
-    Object.keys(SHORT).forEach(c => {
-      const sp = el("span"); const sw = el("i", "sw"); sw.style.setProperty("--cat", cc(c)[0]);
-      sp.append(sw, SHORT[c]); legend.append(sp);
-    });
-
-    render();
-    watch();
-    if (location.hash === "#school-year") document.querySelector('nav.tabs button[data-tab="year"]').click();
+    render(); tick(); watch();
+    setInterval(tick, 30000);
+    if (location.hash === "#school-year") document.getElementById("school-year").scrollIntoView();
   };
 })();
