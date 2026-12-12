@@ -6,28 +6,37 @@
 <title>CEC District 2 Resolution Tracker</title>
 <meta name="description" content="An independent tracker of Community Education Council District 2 (Manhattan) resolutions and votes.">
 <style>
-  /* Visual identity: layered cut paper. Palette runs from cream through brights to navy. */
+  /* Visual identity: a dusky city at golden hour with a bunch of balloons drifting past.
+     Pale haze sky, blue-gray towers, amber lit windows, muted balloon colors. */
   :root {
-    --bg: #f4f0e8; --paper: #fffdf8; --ink: #22243a; --muted: #6a6878; --line: #e7e0d3;
-    --cream: #f6f1e7; --blush: #f1d6cf; --mist: #cfe0e6; --sun: #f3c623; --sky: #6fa6d6;
-    --tangerine: #ef7f2a; --rose: #e2508a; --lime: #a7b83c; --poppy: #d6362c; --plum: #8a6a9c;
-    --slate: #8a8fa0; --navy: #34437a; --night: #1d2030;
-    /* Flag references: NYC (blue, white, orange) and New York State (navy, gold). */
-    --nyc-blue: #0f3c8a; --nyc-orange: #f26a1b; --nys-blue: #14285a; --nys-gold: #f2b134;
-    /* Topic colors: validated for colorblind separation (light + dark). Fixed order, never cycled. */
-    --c-acad: #2f7fd6; --c-equity: #ef6f2a; --c-health: #14a487; --c-ops: #e9a300; --c-gov: #e4609a; --c-adm: #7552d6;
-    --good: #2f7d4f; --critical: #c0392f;
-    --pass: #2f7d4f; --pass-soft: #e2f0e4; --fail: #c0392f; --fail-soft: #f9e1dd;
-    --abst: #8a6400; --abst-soft: #fbefcf; --gray-soft: #efeae0;
-    --shadow: 0 1px 0 rgba(80,60,30,.05), 0 2px 3px rgba(80,60,30,.08), 0 10px 18px -10px rgba(80,60,30,.28);
-    --shadow-lift: 0 1px 0 rgba(80,60,30,.05), 0 4px 6px rgba(80,60,30,.10), 0 16px 26px -12px rgba(80,60,30,.35);
+    --bg: #e9e9ee; --paper: #f8f7f4; --ink: #232833; --muted: #5d6372; --line: #dcdbe1;
+    /* City */
+    --sky-top: #e4e5ec; --sky-low: #d3d6df; --haze: #c9ccd6; --dusk: #8a909e; --tower: #5b6270; --tower-deep: #3e4452; --night: #262b36;
+    --window: #e8a93a; --window-glow: #f3cf6a; --window-ink: #8a5a0c;
+    /* Balloons (decoration only; charts use the topic colors below) */
+    --b-teal: #1f7f86; --b-green: #2f6a3e; --b-olive: #6e6d2c; --b-chartreuse: #b3c23c; --b-rust: #a9472b; --b-plum: #6a3a5e; --b-blue: #2d5f93;
+    --link: #2d5f93; --threshold: #8a5a0c; --slate: #8a909e;
+    /* Topic colors: balloon hues, validated for colorblind separation of neighbors (light + dark). Fixed order, never cycled. */
+    --c-acad: #2a64b8; --c-equity: #c0532c; --c-health: #00917f; --c-ops: #d69a1f; --c-gov: #94417f; --c-adm: #5a8a1e;
+    --c-acad-ink: #fff; --c-equity-ink: #fff; --c-health-ink: #0c1f1c; --c-ops-ink: #2b1d02; --c-gov-ink: #fff; --c-adm-ink: #10180a;
+    --good: #2f7d4f; --critical: #b8352b;
+    --pass: #2f7d4f; --pass-soft: #e0efe3; --fail: #b8352b; --fail-soft: #f7e0dc;
+    --abst: #8a6400; --abst-soft: #f8eccb; --gray-soft: #ecebef;
+    --shadow: 0 1px 0 rgba(30,34,46,.05), 0 2px 3px rgba(30,34,46,.08), 0 10px 18px -10px rgba(30,34,46,.30);
+    --shadow-lift: 0 1px 0 rgba(30,34,46,.05), 0 4px 6px rgba(30,34,46,.10), 0 16px 26px -12px rgba(30,34,46,.38);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1a1c28; --paper: #242737; --ink: #ecebf2; --muted: #a3a2b4; --line: #34374a;
+      /* The same city after dark: night sky, unlit towers, brighter windows and balloons. */
+      --bg: #171b24; --paper: #222834; --ink: #ecebf0; --muted: #a9adb9; --line: #343b49;
+      --sky-top: #141824; --sky-low: #262c3b; --haze: #39404f; --dusk: #4a5262; --tower: #313846; --tower-deep: #232935; --night: #12151c;
+      --window: #f0b84a; --window-glow: #ffd978; --window-ink: #f0c24b;
+      --b-teal: #2a9aa1; --b-green: #4f9a5e; --b-olive: #9a9846; --b-chartreuse: #c7d65a; --b-rust: #d0674a; --b-plum: #a76394; --b-blue: #5a8fca;
+      --link: #8fb8ea; --threshold: #f0c24b;
       --pass: #7fd3a0; --pass-soft: #1f3528; --fail: #f2948b; --fail-soft: #3d2222;
-      --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #2e3143;
-      --c-acad: #3a8ae0; --c-equity: #e8682a; --c-health: #12a183; --c-ops: #d28e05; --c-gov: #e4609a; --c-adm: #9277ea;
+      --abst: #ecc66d; --abst-soft: #3a3019; --gray-soft: #2b313d;
+      --c-acad: #4f8de0; --c-equity: #e2704a; --c-health: #1fa898; --c-ops: #c49320; --c-gov: #c060a6; --c-adm: #7fae3a;
+      --c-acad-ink: #161a22; --c-equity-ink: #161a22; --c-health-ink: #161a22; --c-ops-ink: #161a22; --c-gov-ink: #161a22; --c-adm-ink: #161a22;
       --good: #6fcf9a; --critical: #f2948b;
       --shadow: 0 1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.30), 0 10px 18px -10px rgba(0,0,0,.6);
       --shadow-lift: 0 1px 0 rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.35), 0 16px 26px -12px rgba(0,0,0,.7);
@@ -36,33 +45,37 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font: 16px/1.5 ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  a { color: var(--navy); }
-  @media (prefers-color-scheme: dark) { a { color: var(--sky); } }
+  a { color: var(--link); }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 56px; }
 
-  /* Paper-layer hero */
-  .hero { position: relative; background: var(--cream); overflow: hidden; }
-  .hero svg { display: block; width: 100%; height: 150px; }
+  /* Cityscape hero */
+  .hero { position: relative; background: linear-gradient(var(--sky-top), var(--sky-low)); overflow: hidden; }
+  .hero svg { display: block; width: 100%; height: 170px; }
   .hero .wrap { position: relative; padding-top: 28px; padding-bottom: 6px; }
-  .hero h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.02em; color: #22243a; }
-  .hero p { margin: 0; color: #5d5a6a; max-width: 560px; }
-  @media (prefers-color-scheme: dark) { .hero { background: #ece6da; } }
+  .hero h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.1; margin: 0 0 6px; letter-spacing: -0.02em; color: var(--ink); }
+  .hero p { margin: 0; color: var(--muted); max-width: 560px; }
+  .hero .balloon { transform-box: fill-box; transform-origin: 50% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .balloon { animation: bob 7s ease-in-out infinite alternate; }
+    .hero .balloon:nth-of-type(2n) { animation-duration: 9s; animation-delay: -3s; }
+    .hero .balloon:nth-of-type(3n) { animation-duration: 11s; animation-delay: -5s; }
+  }
+  @keyframes bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
 
-  /* NYC tricolor paper tab */
-  .badge { display: inline-flex; align-items: stretch; margin-bottom: 12px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: #fffdf8; }
-  .badge .flag { display: flex; width: 33px; }
-  .badge .flag i { flex: 1; }
-  .badge .flag i:nth-child(1) { background: var(--nyc-blue); }
-  .badge .flag i:nth-child(2) { background: #fffdf8; }
-  .badge .flag i:nth-child(3) { background: var(--nyc-orange); }
-  .badge .label { padding: 4px 10px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--nys-blue); border-left: 3px solid var(--nys-gold); }
+  /* Paper tab with a lit-window edge */
+  .badge { display: inline-flex; align-items: stretch; margin-bottom: 12px; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: var(--paper); }
+  .badge .label { padding: 4px 10px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); border-left: 5px solid var(--window); }
   .stripe { height: 10px; border-radius: 6px; margin-top: 36px; box-shadow: var(--shadow);
-    background: linear-gradient(90deg, var(--nyc-blue) 0 33.3%, #fffdf8 33.3% 66.6%, var(--nyc-orange) 66.6%); }
+    background: linear-gradient(90deg, var(--tower-deep) 0 40%, var(--b-teal) 40% 50%, var(--b-green) 50% 60%, var(--window) 60% 70%, var(--b-rust) 70% 80%, var(--b-plum) 80% 90%, var(--b-blue) 90%); }
   .stripe + footer { margin-top: 12px; }
   .paper { background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); }
 
-  .banner { margin: -26px 0 18px; padding: 16px 18px; position: relative; z-index: 2; border-top: 6px solid var(--nys-gold); }
-  .banner .kicker { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--nyc-orange); }
+  .banner { margin: -26px 0 18px; padding: 16px 18px; position: relative; z-index: 2; border-top: 6px solid var(--window); }
+  .banner .kicker { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--window-ink); }
   .banner .when { font-weight: 750; font-size: 1.05rem; margin: 2px 0; }
   .banner .small { font-size: .875rem; color: var(--muted); }
 
@@ -147,7 +160,7 @@
   .dot.ring { border: 2px solid var(--muted); background: transparent; }
   .dot.pend { opacity: .45; }
   .dot.ring.fail { border-color: var(--critical); }
-  .legend .dash { width: 18px; border-top: 2px dashed var(--nys-gold); }
+  .legend .dash { width: 18px; border-top: 2px dashed var(--threshold); }
   .chart { position: relative; width: 100%; }
   .chart svg { display: block; width: 100%; overflow: visible; }
   .chart text { font-size: 11px; fill: var(--muted); font-family: inherit; }
@@ -177,6 +190,51 @@
   .tip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
   .tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
   .tip .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--cat); display: inline-block; }
+  /* School year view */
+  .yr-summary { margin: 10px 0 4px; font-weight: 600; max-width: 720px; }
+  .yr-fresh { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--gray-soft); border-left: 5px solid var(--window); font-size: .9rem; }
+  .yr-fresh button { font: inherit; font-weight: 700; border: 0; background: none; color: var(--link); text-decoration: underline; cursor: pointer; padding: 0; }
+  .yr-key { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; font-style: normal; font-size: .72rem; font-weight: 800; }
+  .yr-key.pass { background: var(--pass); color: var(--paper); }
+  .yr-key.fail { box-shadow: inset 0 0 0 2px var(--fail); color: var(--fail); }
+  .yr-key.pend { background: var(--pass-soft); color: var(--pass); outline: 2px dashed var(--pass); outline-offset: -2px; }
+  .yr-key.run { width: 22px; height: 6px; border-radius: 3px; background: var(--window); }
+  .yr-grid { list-style: none; margin: 12px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr)); gap: 6px; }
+  .yr-month { display: flex; flex-direction: column; gap: 6px; padding: 8px 5px; border-radius: 10px; background: var(--gray-soft); min-height: 170px; }
+  .yr-month.now { box-shadow: inset 0 0 0 2px var(--window); }
+  .yr-month.future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+  .yr-month.future.now { box-shadow: inset 0 0 0 2px var(--window); }
+  .yr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding: 0 3px; font-size: .85rem; }
+  .yr-now { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--window-ink); }
+  .yr-tiles { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .yr-tile { display: flex; align-items: center; gap: 5px; width: 100%; padding: 4px 6px 4px 9px; border: 0; border-radius: 6px; font: inherit;
+    font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; text-align: left; position: relative; overflow: hidden; }
+  .yr-tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--cat); }
+  .yr-tile .g { width: 14px; text-align: center; }
+  .yr-tile.pass { background: var(--pass); color: var(--paper); }
+  .yr-tile.fail { background: var(--paper); color: var(--fail); box-shadow: inset 0 0 0 2px var(--fail); }
+  .yr-tile.pend { background: var(--pass-soft); color: var(--pass); outline: 2px dashed var(--pass); outline-offset: -2px; }
+  .yr-tile.wait { background: var(--paper); color: var(--muted); outline: 2px dashed var(--muted); outline-offset: -2px; }
+  .yr-tile:hover { box-shadow: var(--shadow-lift); }
+  .yr-tile.fail:hover { box-shadow: inset 0 0 0 2px var(--fail), var(--shadow-lift); }
+  .yr-tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .yr-empty { font-size: .72rem; color: var(--muted); padding: 2px 3px; }
+  .yr-empty.next { font-weight: 700; color: var(--window-ink); }
+  .yr-foot { display: flex; flex-direction: column; gap: 3px; padding: 0 3px; font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 38px; }
+  .yr-foot .yr-run { color: var(--ink); font-weight: 700; }
+  .yr-bar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .yr-bar i { display: block; height: 100%; border-radius: 3px; background: var(--window); }
+  @media (prefers-reduced-motion: no-preference) {
+    .yr-tile { animation: rise .35s ease-out both; animation-delay: calc(var(--i, 0) * 40ms + var(--d, 0) * 30ms); }
+    .yr-bar i { transition: width .6s ease-out; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 700px) {
+    .yr-grid { grid-template-columns: 1fr; }
+    .yr-month { display: grid; grid-template-columns: 54px 1fr 84px; align-items: start; min-height: 0; }
+    .yr-tiles { flex-direction: row; flex-wrap: wrap; }
+    .yr-tile { width: auto; }
+  }
   footer { margin-top: 36px; font-size: .8rem; color: var(--muted); }
   .hidden { display: none; }
 </style>
@@ -184,11 +242,11 @@
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="badge"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="label">Independent · Manhattan District 2</span></div>
+    <div class="badge"><span class="label">Independent · Manhattan District 2</span></div>
     <h1>CEC District 2 Resolution Tracker</h1>
     <p>What Manhattan's District 2 Community Education Council votes on, how each vote went, and who each resolution covers.</p>
   </div>
-  <svg id="layers" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <svg id="layers" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 </header>
 <div class="wrap">
   <section class="banner paper" id="banner" aria-live="polite"></section>
@@ -199,6 +257,7 @@
 
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="resolutions">Resolutions</button>
+    <button role="tab" aria-selected="false" data-tab="year">School year</button>
     <button role="tab" aria-selected="false" data-tab="trends">Trends</button>
     <button role="tab" aria-selected="false" data-tab="members">Members</button>
     <button role="tab" aria-selected="false" data-tab="about">How to read this</button>
@@ -213,6 +272,29 @@
     </div>
     <p class="count" id="count"></p>
     <div id="list"></div>
+  </section>
+
+  <section id="tab-year" class="hidden">
+    <div class="chartcard paper" id="school-year">
+      <div class="charthead">
+        <div>
+          <h3>The school year, month by month</h3>
+          <p class="sub">Every resolution the council voted on, in the month it was voted on. Tap one to see the vote.</p>
+        </div>
+        <div class="seg" role="group" aria-label="School year" id="year-pick"></div>
+      </div>
+      <p class="yr-summary" id="year-summary" aria-live="polite"></p>
+      <p class="yr-fresh" id="year-fresh" role="status" hidden>New resolutions were just recorded. <button type="button" id="year-reload">Refresh to see them</button></p>
+      <div class="legend">
+        <span><i class="yr-key pass">✓</i>Passed</span>
+        <span><i class="yr-key fail">✕</i>Failed</span>
+        <span><i class="yr-key pend">✓</i>Passed, final tally pending</span>
+        <span><i class="yr-key run"></i>Passed so far this school year</span>
+      </div>
+      <ol class="yr-grid" id="year-grid" aria-label="Resolutions by month"></ol>
+      <div class="legend" id="year-topics" aria-label="Topic colors (left edge of each tile)"><span>Topic, on each tile's left edge:</span></div>
+      <details class="tableview"><summary>Show as list</summary><div id="year-table"></div></details>
+    </div>
   </section>
 
   <section id="tab-trends" class="hidden">
@@ -295,7 +377,8 @@
   <footer id="footer"></footer>
 </div>
 
-<script src="trends.js?v=2026-12-05"></script>
+<script src="trends.js?v=2026-12-12"></script>
+<script src="year.js?v=2026-12-12"></script>
 <script>
 (function () {
   "use strict";
@@ -336,43 +419,74 @@
     return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
-  // Category colors, drawn from the paper palette.
+  // Category colors: the balloon hues. Text colors switch with light/dark mode.
   const CAT = {
-    "Academics & Programs": ["var(--c-acad)", "#fff"],
-    "Equity & Inclusion": ["var(--c-equity)", "#2a1406"],
-    "Health & Safety": ["var(--c-health)", "#03261d"],
-    "Operations & Facilities": ["var(--c-ops)", "#2b2203"],
-    "Governance & Admin": ["var(--c-gov)", "#2a0716"],
-    "Admissions & Enrollment": ["var(--c-adm)", "#fff"]
+    "Academics & Programs": ["var(--c-acad)", "var(--c-acad-ink)"],
+    "Equity & Inclusion": ["var(--c-equity)", "var(--c-equity-ink)"],
+    "Health & Safety": ["var(--c-health)", "var(--c-health-ink)"],
+    "Operations & Facilities": ["var(--c-ops)", "var(--c-ops-ink)"],
+    "Governance & Admin": ["var(--c-gov)", "var(--c-gov-ink)"],
+    "Admissions & Enrollment": ["var(--c-adm)", "var(--c-adm-ink)"]
   };
   window.CAT = CAT;
   const catColor = c => (CAT[c] || ["var(--slate)", "#fff"]);
 
-  // Layered paper landscape for the header: original wavy bands, cream at top to navy at the base.
+  // Cityscape header: hazy far towers, blue-gray near towers with lit windows, and a bunch of balloons drifting by.
+  // Colors come from CSS variables, so the same drawing switches to night in dark mode.
   function drawLayers() {
     const svg = document.getElementById("layers");
-    const colors = ["#efe7d8", "#f1d6cf", "#cfe0e6", "#f2b134", "#6fa6d6", "#f26a1b", "#e2508a",
-                    "#a7b83c", "#d6362c", "#8a6a9c", "#fffdf8", "#0f3c8a", "#14285a"];
     const ns = "http://www.w3.org/2000/svg";
-    const defs = document.createElementNS(ns, "defs");
-    defs.innerHTML = '<filter id="lift" x="-5%" y="-30%" width="110%" height="160%">' +
-      '<feDropShadow dx="0" dy="-2" stdDeviation="2.2" flood-color="#3a2a14" flood-opacity="0.28"/></filter>';
-    svg.append(defs);
-    let seed = 7;
+    const W = 1200, H = 170;
+    let seed = 11;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    colors.forEach((col, i) => {
-      const base = 14 + i * 10.5;
-      const a1 = 6 + rand() * 10, a2 = 3 + rand() * 7, f1 = 1.2 + rand() * 1.6, f2 = 3 + rand() * 3, ph = rand() * 6.28;
-      let d = `M0 150 L0 ${base}`;
-      for (let x = 0; x <= 1200; x += 20) {
-        const t = x / 1200 * Math.PI * 2;
-        const y = base + Math.sin(t * f1 + ph) * a1 + Math.sin(t * f2 + ph * 2) * a2 - (x > 650 && x < 950 ? (1 - Math.abs(x - 800) / 150) * (24 - i * 1.6) : 0);
-        d += ` L${x} ${y.toFixed(1)}`;
+    const add = (tag, attrs, parent) => {
+      const n = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      (parent || svg).append(n); return n;
+    };
+    // Three rows of towers, back to front. Near rows get lit windows.
+    const rows = [
+      { fill: "--haze", base: 70, var: 40, wmin: 40, wmax: 90, lit: 0 },
+      { fill: "--dusk", base: 95, var: 45, wmin: 34, wmax: 80, lit: 0.18 },
+      { fill: "--tower", base: 122, var: 40, wmin: 30, wmax: 70, lit: 0.32 },
+      { fill: "--tower-deep", base: 150, var: 14, wmin: 50, wmax: 120, lit: 0.12 }
+    ];
+    rows.forEach(row => {
+      let x = -10;
+      while (x < W) {
+        const w = row.wmin + rand() * (row.wmax - row.wmin);
+        const top = row.base - rand() * row.var;
+        add("rect", { x: x.toFixed(1), y: top.toFixed(1), width: (w + 1).toFixed(1), height: (H - top).toFixed(1), style: `fill: var(${row.fill})` });
+        if (rand() < 0.25) add("rect", { x: (x + w / 2 - 2).toFixed(1), y: (top - 10).toFixed(1), width: 4, height: 10, style: `fill: var(${row.fill})` });
+        if (row.lit) {
+          for (let wy = top + 7; wy < H - 6; wy += 9) {
+            for (let wx = x + 5; wx < x + w - 7; wx += 8) {
+              if (rand() < row.lit) add("rect", { x: wx.toFixed(1), y: wy.toFixed(1), width: 4, height: 5, rx: 1,
+                style: `fill: var(${rand() < 0.3 ? "--window-glow" : "--window"}); opacity: ${(0.55 + rand() * 0.45).toFixed(2)}` });
+            }
+          }
+        }
+        x += w + (rand() < 0.3 ? 4 : 0);
       }
-      d += " L1200 150 Z";
-      const path = document.createElementNS(ns, "path");
-      path.setAttribute("d", d); path.setAttribute("fill", col); path.setAttribute("filter", "url(#lift)");
-      svg.append(path);
+    });
+    // Balloons: a cluster tied low on the right, plus a few strays rising.
+    const hues = ["--b-teal", "--b-green", "--b-olive", "--b-chartreuse", "--b-rust", "--b-plum", "--b-blue"];
+    const knot = { x: 690, y: 150 };
+    const placed = [];
+    for (let i = 0; i < 26; i++) {
+      const cx = 610 + rand() * 160, cy = 52 + rand() * 62;
+      placed.push([cx, cy, hues[i % hues.length]]);
+    }
+    placed.push([520, 30, "--b-teal"], [1010, 24, "--b-olive"], [560, 66, "--b-green"], [880, 58, "--b-blue"]);
+    placed.sort((a, b) => a[1] - b[1]);
+    placed.forEach(([cx, cy, hue], i) => {
+      const g = add("g", { class: "balloon" });
+      const stray = cx < 600 || cx > 780;
+      const ex = stray ? cx + (rand() - 0.5) * 30 : knot.x, ey = stray ? cy + 46 : knot.y;
+      add("path", { d: `M${cx.toFixed(1)} ${(cy + 10).toFixed(1)} Q${((cx + ex) / 2 + 8).toFixed(1)} ${((cy + ey) / 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        fill: "none", style: "stroke: var(--dusk); stroke-width: .8; opacity: .8" }, g);
+      add("ellipse", { cx: cx.toFixed(1), cy: cy.toFixed(1), rx: 8.5, ry: 10.5, style: `fill: var(${hue})` }, g);
+      add("ellipse", { cx: (cx - 3).toFixed(1), cy: (cy - 4).toFixed(1), rx: 2.2, ry: 3.2, style: "fill: #fff; opacity: .22" }, g);
     });
   }
   drawLayers();
@@ -408,10 +522,10 @@
     const failed = resolutions.filter(r => r.result.startsWith("Failed")).length;
     const unanimous = resolutions.filter(r => r.yes !== "" && r.no === "0" && r.abstain === "0").length;
     const stats = document.getElementById("stats");
-    [[resolutions.length, "resolutions tracked", ["--cream", "--blush", "--mist"]],
-     [passed, "passed", ["--lime", "--sky", "--mist"]],
-     [failed, "failed", ["--poppy", "--nyc-orange", "--nys-gold"]],
-     [unanimous, "passed with no dissent", ["--nyc-blue", "#fffdf8", "--nyc-orange"]]]
+    [[resolutions.length, "resolutions tracked", ["--b-blue", "--b-teal", "--haze"]],
+     [passed, "passed", ["--b-green", "--b-chartreuse", "--window"]],
+     [failed, "failed", ["--b-rust", "--b-plum", "--haze"]],
+     [unanimous, "passed with no dissent", ["--tower-deep", "--window", "--window-glow"]]]
       .forEach(([n, l, c]) => {
         const s = el("div", { class: "stat paper" }, el("b", { text: String(n) }), el("span", { text: l }));
         const v = x => x.startsWith("--") ? `var(${x})` : x;
@@ -433,7 +547,8 @@
         const sel = document.getElementById("f-category");
         sel.value = sel.value === c ? "" : c;
         renderList();
-        document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById("list").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       });
       strata.append(btn);
     }
@@ -508,6 +623,7 @@
     ["q", "f-grade", "f-category", "f-result"].forEach(id => document.getElementById(id).addEventListener("input", renderList));
     renderList();
     window.renderTrends && window.renderTrends(resolutions, catColor, votes, members);
+    window.renderYear && window.renderYear(resolutions, catColor, meta);
 
     // Members table
     const table = document.getElementById("members");
@@ -529,7 +645,7 @@
     const links = document.getElementById("links");
     meta.links.forEach(l => links.append(el("li", {}, el("a", { href: l.url, text: l.label }))));
     document.getElementById("footer").textContent =
-      "An independent project. Not affiliated with CEC District 2, NYC Public Schools, any school or PTA, or any government agency. Last updated " + fmtDate(meta.last_updated) + ". Colors reference the flags of New York City and New York State.";
+      "An independent project. Not affiliated with CEC District 2, NYC Public Schools, any school or PTA, or any government agency. Last updated " + fmtDate(meta.last_updated) + ". Colors: a city at dusk, lit windows and balloons.";
   }).catch(err => {
     document.getElementById("list").textContent = "Couldn't load the tracker data. If you opened this file directly, view it through GitHub Pages or a local web server instead.";
     console.error(err);
@@ -538,7 +654,7 @@
   // Tabs
   document.querySelectorAll("nav.tabs button").forEach(btn => btn.addEventListener("click", () => {
     document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
-    ["resolutions", "trends", "members", "about"].forEach(t =>
+    ["resolutions", "year", "trends", "members", "about"].forEach(t =>
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
   }));
 })();

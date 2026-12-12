@@ -65,7 +65,8 @@
       document.getElementById("q").dispatchEvent(new Event("input"));
       card = document.getElementById("r" + n);
     }
-    if (card) { card.open = true; card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (card) { card.open = true; card.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); }
   }
 
   const fullDate = d => { const [y, mo, da] = d.split("-").map(Number);
@@ -125,7 +126,7 @@
     const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img",
       "aria-label": mode === "cumulative" ? "Running total of resolutions by topic over time" : "Resolutions by topic each month" }, host);
     const defs = s("defs", {}, svg);
-    defs.innerHTML = '<filter id="paperlift" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-1.5" stdDeviation="1.6" flood-color="#3a2a14" flood-opacity="0.22"/></filter>';
+    defs.innerHTML = '<filter id="paperlift" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-1.5" stdDeviation="1.6" flood-color="#1e2230" flood-opacity="0.22"/></filter>';
 
     for (let v = 0; v <= top; v += step) {
       s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "grid" }, svg);
@@ -231,7 +232,7 @@
       s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "grid" }, svg);
       s("text", { x: m.l - 6, y: y(v) + 3.5, "text-anchor": "end" }, svg).textContent = v;
     });
-    s("line", { x1: m.l, x2: W - m.r, y1: y(7), y2: y(7), stroke: "var(--nys-gold)", "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+    s("line", { x1: m.l, x2: W - m.r, y1: y(7), y2: y(7), stroke: "var(--threshold)", "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
     const every = W < 520 ? 4 : 2;
     months.forEach((k, i) => { if (i % every === 0 || i === months.length - 1) s("text", { x: x(k), y: H - 8, "text-anchor": "middle" }, svg).textContent = monthLabel(k); });
 
@@ -322,6 +323,9 @@
     if (!R.length || document.getElementById("tab-trends").classList.contains("hidden")) return;
     drawTopics(); drawMargins(); drawThreads();
   }
+
+  // Shared with the School year view (year.js).
+  window.TrendsKit = { detail: (r, extra) => detail(r, extra), showTip, hideTip, openResolution, tapOpen, esc, passed, pending, fullDate };
 
   window.renderTrends = function (resolutions, cc, votes, members) {
     VOTES = votes || {}; MEMBERS = members || [];
