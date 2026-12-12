@@ -16,9 +16,9 @@ After each council meeting, once the minutes are posted:
 
 1. **`data/resolutions.csv`**: add one row per new resolution. Fill in the number, date (`YYYY-MM-DD`), a plain-English title, category, subcategory, grade level, result, and the yes/no/abstain/absent totals.
 2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Excused`, `Not seated` or `Not posted`.
-3. **`data/meta.json`**: update the next meeting and `last_updated`.
+3. **`data/meta.json`**: update the next meeting and `last_updated`. Keep the date in the form `Tuesday, December 15, 2026 · 6:30 PM`: the countdown and the timeline's "Next meeting" pin read it (as New York time).
 
-The School year tab (a month-by-month view of every resolution and how many have passed so far, September to June) and the Trends tab (topics over time, vote margins and topic threads) update on their own from these same files. If someone has the page open when you commit a new resolution, the School year tab shows a "Refresh to see them" note within a few minutes. A subcategory shows up as a "thread" once it has two or more resolutions.
+The School year tab, which is the landing page (a timeline of the school year with every resolution on the day it was voted on, a "today" marker and the next meeting) and the Trends tab (topics over time, vote margins and topic threads) update on their own from these same files. If someone has the page open when you commit a new resolution, the School year tab shows a "Refresh to see them" note within a few minutes. A subcategory shows up as a "thread" once it has two or more resolutions.
 
 You can edit these files right on GitHub: open the file, click the pencil icon, make the change, then click **Commit changes**. The site refreshes on its own within a few minutes.
 
