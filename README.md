@@ -1,5 +1,7 @@
 # CEC District 2 Resolution Tracker
 
+<a href="https://amandapacchacommunity.github.io/resume2026/portfolio.html"><img src="assets/amanda-paccha-mark.svg" alt="Amanda Paccha logo" width="24" height="24" align="absmiddle"></a> by [Amanda Paccha](https://amandapacchacommunity.github.io/resume2026/portfolio.html). See more of my work in the [portfolio](https://amandapacchacommunity.github.io/resume2026/portfolio.html).
+
 An independent tracker of resolutions and votes by Manhattan's Community Education Council District 2 (CECD2), with notes on which grade levels each resolution covers.
 
 It's a single web page (`index.html`) that reads its data from the CSV files in `data/`. To update the site, edit the data files; you don't need to touch the page.
