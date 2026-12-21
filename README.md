@@ -24,6 +24,7 @@ After each council meeting, once the minutes are posted:
 2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Excused`, `Not seated` or `Not posted`.
 3. **`data/meta.json`**: update the next meeting and `last_updated`. Keep the date in the form `Tuesday, December 15, 2026 · 6:30 PM`: the countdown and the timeline's "Next meeting" pin read it (as New York time). Use only a date an official CECD2 source lists, such as the council's [meetings page](https://www.cecd2.net/meetings).
 4. Check the change against the [validation checklist](docs/DATA.md#validation-checklist).
+5. Make the changes as a pull request (see below), with a link to the official source for each change in its description, for example the minutes or [cecd2.net/passed-resolutions](https://www.cecd2.net/passed-resolutions). Merge it once the **Data checks** and **Source links** checks pass.
 
 The School year tab, which is the landing page (a timeline of the school year with every resolution on the day it was voted on, a "today" marker and the next meeting) and the Trends tab (topics over time, vote margins and topic threads) update on their own from these same files. If someone has the page open when you commit a new resolution, the School year tab shows a "Refresh to see them" note within a few minutes. A subcategory shows up as a "thread" once it has two or more resolutions.
 
@@ -35,7 +36,7 @@ The School map tab shows the District 2 schools the council covers: public eleme
 python3 scripts/build-map-data.py
 ```
 
-You can edit these files right on GitHub: open the file, click the pencil icon, make the change, then click **Commit changes**. The site refreshes on its own within a few minutes.
+You can edit these files right on GitHub: open the file, click the pencil icon and make the change. Then choose **Create a new branch for this commit and start a pull request** (GitHub may call it **Propose changes**) rather than committing to `main`. On the pull request page, add your source links to the description. The two automatic checks run within a minute; when both pass, click **Merge pull request**. The site refreshes on its own within a few minutes of the merge. Every update then has a public record of what changed and where it came from.
 
 ### Allowed values
 
