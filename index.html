@@ -206,7 +206,8 @@
   /* Countdown in the banner */
   .banner { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .banner .info { flex: 1 1 380px; }
-  .countdown { flex: 0 0 auto; text-align: center; padding: 10px 16px; border-radius: 12px; background: var(--gray-soft); min-width: 190px;
+  /* May shrink to the card's width, so long messages ("Date to come…") wrap instead of overflowing on phones. */
+  .countdown { flex: 0 1 auto; max-width: 100%; text-align: center; padding: 10px 16px; border-radius: 12px; background: var(--gray-soft); min-width: 190px;
     box-shadow: inset 0 0 0 2px var(--window); }
   .countdown b { display: block; font-size: 1.35rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
   .countdown small { display: block; font-size: .78rem; color: var(--muted); }
