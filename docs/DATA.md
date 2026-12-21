@@ -45,7 +45,9 @@ Columns: `number`, then one column per member, named with the member's `key` fro
 - Exactly one row for each row in `resolutions.csv`, with the same numbers in the same order.
 - Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Excused`, `Not seated`, `Not posted`.
 - Use `Not posted` when the council published totals but not how each member voted. A row can be all `Not posted` (see #305–#313).
-- When a row has any value other than `Not posted`, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Excused` = `absent`.
+- When every member's vote is posted, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Excused` = `absent`.
+- When only some members' votes are posted (the rest `Not posted`), the counts can be lower than the totals but never higher.
+- While the result is `Passed (tally pending)` or `Pending`, there are no totals to compare, so member votes aren't checked against them. If member votes are recorded for such a resolution, the check adds a note asking whether the totals can now be filled in.
 
 ## `members.csv`
 
@@ -63,8 +65,8 @@ An object keyed by resolution number (as a string). Each entry has:
 |---|---|
 | `summary` | Required. One or two sentences on what the resolution does, written from the council's own resolution document. |
 | `points` | Required. A list of short strings: the resolution's main asks, in the document's order. |
-| `doc` | Optional. Google Drive file ID of the council's published resolution document (linked from [cecd2.net/passed-resolutions](https://www.cecd2.net/passed-resolutions)). |
-| `resp` | Optional. Google Drive file ID of the NYC Public Schools response, when one is published. |
+| `doc` | Optional. Google Drive file ID of the council's published resolution document (linked from [cecd2.net/passed-resolutions](https://www.cecd2.net/passed-resolutions)): just the long code between `/d/` and `/view` in the link, not the whole link. |
+| `resp` | Optional. Google Drive file ID of the NYC Public Schools response. Leave it blank (`""`) until a response is published; the site then shows "NYCPS response pending". |
 
 - Every key must be a number that exists in `resolutions.csv`.
 - Only published resolutions get an entry. Failed resolutions aren't published, so they have none.
@@ -95,7 +97,7 @@ The tracker records what the council did. It doesn't judge it.
 
 ## Validation checklist
 
-Every change to `data/` must pass these checks. Until an automated check is added, reviewers check them by hand.
+Every change to `data/` must pass these checks. `scripts/validate_data.py` runs them automatically on every pull request (see [Automatic checks](#automatic-checks)); you can also run it yourself.
 
 **Structure**
 1. Every CSV has exactly the header shown above, is UTF-8 and parses cleanly. Existing files use Windows (CRLF) line endings; either kind is accepted.
@@ -113,11 +115,11 @@ Every change to `data/` must pass these checks. Until an automated check is adde
 9. Same resolution numbers, in the same order, as `resolutions.csv`.
 10. Member columns match `members.csv` keys exactly; keys are unique.
 11. Every vote uses an allowed value.
-12. Unless a row is all `Not posted`, its counts match the totals (rule above).
+12. Member votes agree with the totals: exactly when all are posted, never more than the totals when some are `Not posted`, and not compared while the tally is pending.
 
 **`resolution-details.json`**
 13. Every key is a resolution number in `resolutions.csv` whose result isn't `Failed`.
-14. Every entry has a non-empty `summary` and a non-empty list of `points`.
+14. Every entry has a non-empty `summary` and a non-empty list of `points`; `doc` and `resp`, when filled in, are Drive file IDs, not full links.
 15. No entry contains a council member's full name.
 
 **`meta.json`**
@@ -131,3 +133,27 @@ Every change to `data/` must pass these checks. Until an automated check is adde
 **Every data PR, checked by the reviewer**
 20. Each new or changed fact links to an official source (see [CONTRIBUTING.md](../CONTRIBUTING.md#accepted-sources)).
 21. New titles, notes and summaries follow [Writing neutrally](#writing-neutrally).
+
+## Automatic checks
+
+`scripts/validate_data.py` checks rules 1–18 and 21 against the files, and rules 19–20 against a pull request. It needs only Python 3, with nothing to install:
+
+```
+python3 scripts/validate_data.py --rules
+```
+
+It reports three kinds of finding, so a missing source is never confused with broken data:
+
+| Kind | Rules | Meaning | Blocks merging? |
+|---|---|---|---|
+| **Data problem** | 1–18 | The data breaks a rule, so the site could show something wrong. | Yes, in the **Data checks** check |
+| **Source needed** | 20 | A data file changed, but the pull request description has no link to an official source. The data may be fine. | Yes, in the separate **Source links** check. Add a link to the description and it runs again. |
+| **For the reviewer** | 12, 14, 16–19, 21 | Not an error: a note for a person, such as a meeting date that has passed, a generated file that changed, or a word that may not be neutral. | No |
+
+Information the council hasn't published yet is never an error: blank totals while a result is `Passed (tally pending)` or `Pending`, `Not posted` member votes, a blank `resp`, or no next meeting date (the site then shows "Date to come").
+
+The wording check (rule 21) looks for words that often judge rather than describe, like *controversial* or *common-sense*. It only adds a note, because the council's own wording may use them. A reviewer still reads every title and summary.
+
+Source links count when they point to cecd2.net, schools.nyc.gov, NYC Open Data (data.cityofnewyork.us or opendata.cityofnewyork.us), Google Drive or Docs (where the council posts minutes and resolutions), or YouTube (meeting videos). The check confirms that a link exists. The reviewer confirms it supports the change.
+
+To run the tests for the checker itself: `python3 -m unittest discover -s tests -v`

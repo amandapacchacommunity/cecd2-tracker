@@ -12,7 +12,7 @@
 
 ## Sources (required for data changes)
 
-<!-- One official link per changed fact: cecd2.net, council minutes or resolution documents, a meeting video with timestamp, schools.nyc.gov or NYC Open Data. -->
+<!-- One official link per changed fact: cecd2.net, council minutes or resolution documents, a meeting video with timestamp, schools.nyc.gov or NYC Open Data. The "Source links" check looks for at least one such link here; links inside this hidden note don't count. -->
 
 -
 
@@ -25,6 +25,7 @@
 - [ ] Titles, notes and summaries are neutral and factual, and summaries leave out member names and votes.
 - [ ] I didn't edit `schools.csv` or `map-shapes.json` by hand.
 - [ ] I updated `last_updated` in `meta.json`.
+- [ ] The **Data checks** pass (or I ran `python3 scripts/validate_data.py` myself).
 
 **Website or code changes**
 - [ ] I tested locally (`python3 -m http.server`) on the tabs I changed, in light and dark mode, and on a narrow screen.
