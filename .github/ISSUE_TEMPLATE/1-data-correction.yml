@@ -1,0 +1,66 @@
+name: Data correction
+description: Something on the tracker is wrong or out of date (a title, date, vote, summary, member or meeting).
+title: "[Correction] "
+labels: ["data-correction", "needs-verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the record accurate. Please link an **official source** for the correct value: cecd2.net, the council's minutes or resolution documents, a meeting video with a timestamp, schools.nyc.gov or NYC Open Data. News articles and social media can't be used as sources.
+
+        This form is for factual corrections only. To share your view on a resolution, [sign up to speak at a council meeting](https://bit.ly/CECD2-Speakers).
+  - type: input
+    id: resolution
+    attributes:
+      label: Resolution number
+      description: Leave blank if the correction isn't about one resolution (for example, a meeting date or a member's role).
+      placeholder: "309"
+  - type: dropdown
+    id: what
+    attributes:
+      label: What needs correcting?
+      options:
+        - Title or plain-language summary
+        - Date
+        - Result or vote totals
+        - A member's vote
+        - Category, subcategory or grade level
+        - Council member information
+        - Next meeting details
+        - School map
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What the tracker shows now
+      placeholder: "#309 shows 5 yes, 6 no."
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What it should show
+      placeholder: "5 yes, 6 no, 1 excused."
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Official source
+      description: A link to the official record, with a page number or video timestamp if it helps.
+      placeholder: "https://www.cecd2.net/passed-resolutions (or minutes, page 4; or video at 1:12:30)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: My source is an official record, not a news story, social post or personal account.
+          required: true
+        - label: This is a factual correction, not an opinion about the resolution or the council.
+          required: true
+        - label: I haven't included personal information about students, families, staff or other people.
+          required: true

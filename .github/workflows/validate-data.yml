@@ -1,0 +1,79 @@
+# Checks the tracker's data on every pull request and every change to main.
+# See docs/DATA.md ("Automatic checks") for what each check does.
+#
+# Security: read-only access to the repository, no secrets, no write tokens.
+# It runs on "pull_request" (not "pull_request_target"), so pull requests from
+# forks get a read-only token and can't reach anything private. The pull request
+# description is passed through an environment variable and written to a file,
+# never pasted into a shell command.
+
+name: Validate data
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  data:
+    name: Data checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List the files this pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/changed-files.txt"
+
+      - name: Check the data
+        env:
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+        run: |
+          args=(--check data --rules --github)
+          if [ "$IS_PR" = "true" ]; then
+            args+=(--changed-files "$RUNNER_TEMP/changed-files.txt")
+          fi
+          python3 scripts/validate_data.py "${args[@]}"
+
+      # Runs after the data check, so contributors see the plain-language data messages first.
+      - name: Test the checker itself
+        run: python3 -m unittest discover -s tests
+
+  sources:
+    name: Source links
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that data changes link an official source
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git diff --name-only "$BASE_SHA" HEAD > "$RUNNER_TEMP/changed-files.txt"
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          python3 scripts/validate_data.py --check sources --github \
+            --changed-files "$RUNNER_TEMP/changed-files.txt" \
+            --pr-body-file "$RUNNER_TEMP/pr-body.md"

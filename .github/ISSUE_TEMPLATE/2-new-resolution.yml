@@ -1,0 +1,62 @@
+name: New resolution data
+description: Add a resolution, a vote tally or a summary that the tracker doesn't have yet.
+title: "[New data] "
+labels: ["new-data", "needs-verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when the council has published something the tracker hasn't recorded yet, such as a new resolution, a final vote tally or a published resolution document. Every fact needs an **official source**. The [data guide](https://github.com/amandapacchacommunity/cecd2-tracker/blob/main/docs/DATA.md) lists every field and its allowed values.
+  - type: input
+    id: number
+    attributes:
+      label: Resolution number
+      placeholder: "314"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date of the vote
+      description: "YYYY-MM-DD"
+      placeholder: "2027-01-20"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you adding?
+      multiple: true
+      options:
+        - A new resolution
+        - Vote totals (yes / no / abstain / excused)
+        - How each member voted
+        - The published resolution document or a plain-language summary
+        - The NYC Public Schools response
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: The resolution's title as published, the result and the vote counts, and anything else you're adding. Please copy figures exactly as the source gives them.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Official source
+      description: A link for each fact, with a page number or video timestamp if it helps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: Every fact comes from an official record (cecd2.net, council minutes or documents, meeting video, schools.nyc.gov).
+          required: true
+        - label: I've described the resolution neutrally, without opinion about it.
+          required: true
+        - label: I haven't included personal information about students, families, staff or other people.
+          required: true

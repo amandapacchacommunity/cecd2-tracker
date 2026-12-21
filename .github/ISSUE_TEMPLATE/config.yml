@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Share your view with the council
+    url: https://bit.ly/CECD2-Speakers
+    about: This tracker takes no positions. To speak at a CEC District 2 meeting, sign up here.
+  - name: CEC District 2's official website
+    url: https://www.cecd2.net/
+    about: For official records, meeting details and questions for the council itself. This tracker isn't run by the council.
+  - name: Report a security problem privately
+    url: https://github.com/amandapacchacommunity/cecd2-tracker/blob/main/SECURITY.md
+    about: Please don't open a public issue for security problems.
