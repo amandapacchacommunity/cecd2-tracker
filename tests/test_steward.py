@@ -156,9 +156,40 @@ class Planning(unittest.TestCase):
         a = [x for x in S.plan(g, [old]) if x.target == "digest"]
         self.assertEqual([(x.kind, x.number) for x in a], [("update", 3)])
 
-    def test_digest_closed_by_a_person_is_respected(self):
+    def test_digest_closed_by_a_person_is_respected_while_nothing_is_new(self):
+        g = gaps()
+        _, body = S.digest_issue(g, [])
+        closed = issue(3, body, state="closed")
+        self.assertEqual(kinds(S.plan(g, [closed]), "digest"), ["none"])
+
+    def test_closed_digest_does_not_hide_a_new_item(self):
+        g = gaps()
+        _, body = S.digest_issue(g, [])
+        items = S.digest_items(g)
+        self.assertTrue(items)
+        dropped = body.replace(items[0] + " ", "").replace(" " + items[0], "").replace(items[0], "")
+        closed = issue(3, dropped, state="closed")
+        a = [x for x in S.plan(g, [closed]) if x.target == "digest"]
+        self.assertEqual([x.kind for x in a], ["create"])
+        self.assertIn(items[0], a[0].reason)
+
+    def test_closed_digest_without_item_list_does_not_hide_items(self):
         closed = issue(3, S.marker(S.MARK_DIGEST), state="closed")
-        self.assertEqual(kinds(S.plan(gaps(), [closed]), "digest"), ["none"])
+        self.assertEqual(kinds(S.plan(gaps(), [closed]), "digest"), ["create"])
+
+    def test_closed_issue_for_an_earlier_date_does_not_hide_a_later_one(self):
+        closed = issue(7, S.marker(S.MARK_MEETING, "2026-12-15"), state="closed")
+        self.assertEqual(kinds(S.plan(gaps(now=AFTER), [closed]), "meeting"), ["create"])
+
+    def test_resolved_issue_does_not_hide_the_same_kind_of_need_later(self):
+        closed = issue(7, S.marker(S.MARK_MEETING, "none") + "\n" + S.marker(S.MARK_RESOLVED), state="closed")
+        self.assertEqual(kinds(S.plan(gaps(meeting_date=""), [closed]), "meeting"), ["create"])
+
+    def test_person_closed_issue_is_marked_resolved_once_the_need_is_met(self):
+        closed = issue(7, S.marker(S.MARK_MEETING, "none"), state="closed")
+        a = [x for x in S.plan(gaps(now=BEFORE), [closed]) if x.target == "meeting"]
+        self.assertEqual([(x.kind, x.number) for x in a], [("resolve", 7), ("none", None)])
+        self.assertIn(S.MARK_RESOLVED, a[0].body)
 
     def test_pull_requests_with_the_marker_are_ignored(self):
         pr = issue(9, S.marker(S.MARK_DIGEST), pr=True)
@@ -189,8 +220,44 @@ class Applying(unittest.TestCase):
         S.apply(S.plan(gaps(now=BEFORE), gh.issues()), gh, gaps(now=BEFORE))  # date updated: closed
         self.assertEqual(gh.store[meeting["number"]]["state"], "closed")
         digest = next(i for i in gh.store.values() if S.MARK_DIGEST in i["body"])
-        self.assertIn("### Open watch issues\nNone.", digest["body"])
+        self.assertIn("### Open meeting-date issues\nNone.", digest["body"])
         self.assertEqual(sum(1 for i in gh.store.values() if S.MARK_DIGEST in i["body"]), 1)
+
+    def test_closed_no_date_issue_blocks_only_its_own_episode(self):
+        """A person closes the "no date" issue. While no date is set, nothing reopens. After a
+        date is added and later removed again, that's a new need and gets a new issue."""
+        gh = FakeGitHub()
+        none_g = gaps(meeting_date="")
+        S.apply(S.plan(none_g, gh.issues()), gh, none_g, ("meeting",))
+        first = next(i for i in gh.store.values() if S.MARK_MEETING in i["body"])
+        gh.edit(first["number"], state="closed")                     # closed by a person
+        S.apply(S.plan(none_g, gh.issues()), gh, none_g, ("meeting",))
+        self.assertEqual(sum(1 for i in gh.store.values() if S.MARK_MEETING in i["body"]), 1)
+        up = gaps(now=BEFORE)                                         # a date is added
+        S.apply(S.plan(up, gh.issues()), gh, up, ("meeting",))
+        self.assertIn(S.MARK_RESOLVED, gh.store[first["number"]]["body"])
+        self.assertEqual(gh.store[first["number"]]["state"], "closed")
+        S.apply(S.plan(none_g, gh.issues()), gh, none_g, ("meeting",))  # removed again later
+        meeting = [i for i in gh.store.values() if S.MARK_MEETING in i["body"]]
+        self.assertEqual(len(meeting), 2)
+        self.assertEqual(meeting[-1]["state"], "open")
+
+    def test_auto_closed_issue_is_marked_resolved(self):
+        gh = FakeGitHub()
+        S.apply(S.plan(gaps(now=AFTER), gh.issues()), gh, gaps(now=AFTER))
+        S.apply(S.plan(gaps(now=BEFORE), gh.issues()), gh, gaps(now=BEFORE))
+        meeting = next(i for i in gh.store.values() if S.MARK_MEETING in i["body"])
+        self.assertEqual(meeting["state"], "closed")
+        self.assertIn(S.MARK_RESOLVED, meeting["body"])
+
+    def test_only_runs_the_chosen_function(self):
+        for only, expect in (("meeting", {"meeting"}), ("digest", {"digest"})):
+            with self.subTest(only=only):
+                gh = FakeGitHub()
+                g = gaps(now=AFTER)
+                S.apply(S.plan(g, gh.issues()), gh, g, (only,))
+                made = {"meeting" if S.MARK_MEETING in i["body"] else "digest" for i in gh.store.values()}
+                self.assertEqual(made, expect)
 
     def test_issues_are_unassigned(self):
         gh = FakeGitHub()
@@ -247,12 +314,49 @@ class ReportModeAndData(unittest.TestCase):
                     os.environ[k] = v
 
 
+class Schedule(unittest.TestCase):
+    def test_meeting_watch_daily_and_digest_weekly(self):
+        wf = (ROOT / ".github" / "workflows" / "steward.yml").read_text()
+        self.assertIn('- cron: "23 11 * * *"', wf)
+        self.assertIn('- cron: "47 11 * * 1"', wf)
+        self.assertIn('"23 11 * * *") only="--only meeting"', wf)
+        self.assertIn('"47 11 * * 1") only="--only digest"', wf)
+        commands = [ln for ln in wf.splitlines() if "python3 scripts/steward.py" in ln and not ln.lstrip().startswith("#")]
+        self.assertEqual([c.strip() for c in commands], ["python3 scripts/steward.py --mode report $only"])
+        self.assertNotRegex(wf, r"(?m)^\s+\w+: write")
+
+    def test_report_names_the_functions_run(self):
+        g = gaps()
+        out = S.render([a for a in S.plan(g, []) if a.target == "digest"], g, "report", True, ("digest",))
+        self.assertIn("**Functions run:** C. Open items digest", out)
+        self.assertNotIn("A. Meeting date watch |", out)
+
+
 class Wording(unittest.TestCase):
+    def test_digest_separates_not_recorded_from_not_published(self):
+        _, body = S.digest_issue(gaps(), [])
+        recorded = body.index("## Not recorded in the tracker")
+        published = body.index("## Not published, according to the tracker's records")
+        self.assertLess(recorded, published)
+        self.assertIn("isn't the same as information that hasn't been published", body)
+        for heading in ("final vote totals not recorded", "Recorded as not yet voted on",
+                        "NYC Public Schools response not recorded", "summary not written"):
+            pos = body.index(heading)
+            self.assertTrue(recorded < pos < published, heading)
+        self.assertGreater(body.index("individual votes not published"), published)
+
+    def test_meeting_issue_does_not_assume_no_date_was_announced(self):
+        for g in (gaps(now=AFTER), gaps(meeting_date="")):
+            _, body = S.meeting_issue(g.meeting)
+            self.assertIn("none has been announced yet, or because one has been announced and not yet added", body)
+
+
     def test_issue_text_is_neutral_and_says_data_is_unchanged(self):
         texts = []
         for g in (gaps(now=AFTER), gaps(meeting_date=""), gaps(meeting_date="soon")):
             texts.append(S.meeting_issue(g.meeting))
         texts.append(S.digest_issue(gaps(), []))
+        texts.append(S.digest_issue(gaps(now=AFTER), [{"number": 9, "title": "Next meeting date needed"}]))
         names = [f"{f} {k}" for k, f in zip(T.KEYS, T.FIRST)]
         for title, body in texts:
             text = (title + " " + body).lower()
@@ -261,6 +365,10 @@ class Wording(unittest.TestCase):
             for name in names:
                 self.assertNotIn(name.lower(), text)
             self.assertRegex(text, r"doesn't change any data|never changes the data")
+            # Steward text describes the tracker's records, never anyone's conduct or timing.
+            self.assertNotRegex(text, r"\b(fail(ed|s|ure)? to|refus\w*|ignor\w*|neglect\w*|overdue|late|"
+                                      r"delay\w*|still hasn't|should have|owed|behind|missing|waiting|"
+                                      r"unresponsive|stall\w*)\b")
 
 
 if __name__ == "__main__":
