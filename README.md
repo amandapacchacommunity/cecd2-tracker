@@ -71,6 +71,7 @@ You don't need to code to help. The most useful contributions are corrections an
 - **Spotted a mistake?** Open a [data correction](https://github.com/amandapacchacommunity/cecd2-tracker/issues/new?template=1-data-correction.yml) with a link to the official record.
 - **Have new data?** Open a [new resolution data](https://github.com/amandapacchacommunity/cecd2-tracker/issues/new?template=2-new-resolution.yml) issue, or send a pull request.
 - **Website problem or idea?** Open an [issue](https://github.com/amandapacchacommunity/cecd2-tracker/issues/new/choose).
+- **Looking for something to do?** The [Tracker Steward](docs/STEWARD.md) reports what the tracker is still waiting for, such as pending tallies, each needing an official source.
 
 Every fact needs an official source: cecd2.net, the council's minutes or resolution documents, meeting videos, schools.nyc.gov or NYC Open Data. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first. Security problems go to [SECURITY.md](SECURITY.md), not a public issue.
 

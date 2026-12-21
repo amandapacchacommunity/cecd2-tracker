@@ -1,0 +1,41 @@
+# Tracker Steward: reports gaps in the tracker's data (see docs/STEWARD.md).
+#
+# REPORT-ONLY. It reads the data and the existing issues and writes what it would do to the
+# job summary. It has read-only permissions, so it cannot open, edit or close issues, and it
+# never changes the data. Switching to apply mode is a separate change that needs the
+# maintainer's approval (it would add "issues: write" and "--mode apply").
+
+name: Tracker Steward
+
+on:
+  schedule:
+    - cron: "23 11 * * *"   # daily, 11:23 UTC (6:23 AM New York in winter)
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/steward.py
+      - .github/workflows/steward.yml
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: tracker-steward
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Steward report (no changes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report what the Steward would do
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/steward.py --mode report
