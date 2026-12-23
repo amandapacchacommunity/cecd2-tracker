@@ -34,7 +34,7 @@ Columns, in this order: `number,date,title,category,subcategory,grade_level,resu
 
 **Counting rules**
 
-- `absent` counts members marked `Excused`. Members marked `Not seated` weren't on the council yet and aren't counted anywhere.
+- `absent` counts members marked `Absent`. Members marked `Not seated` weren't on the council yet and aren't counted anywhere.
 - `yes + no + abstain + absent` can't exceed 12, the number of voting seats.
 - Passing takes **7 yes votes**, a majority of the 12 voting seats, not just more yes than no. So `result` is `Passed` exactly when `yes` is 7 or more, and `Failed` when it's 6 or fewer.
 
@@ -43,9 +43,10 @@ Columns, in this order: `number,date,title,category,subcategory,grade_level,resu
 Columns: `number`, then one column per member, named with the member's `key` from `members.csv`.
 
 - Exactly one row for each row in `resolutions.csv`, with the same numbers in the same order.
-- Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Excused`, `Not seated`, `Not posted`.
+- Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Absent`, `Not seated`, `Not posted`.
+- Use `Absent` when the council's record lists the member as absent (or under a combined "Absent/Excused" heading) for the vote. The tracker doesn't record whether an absence was excused: the council's resolution documents don't say, so the tracker doesn't infer it.
 - Use `Not posted` when the council published totals but not how each member voted. A row can be all `Not posted` (see #305–#313).
-- When every member's vote is posted, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Excused` = `absent`.
+- When every member's vote is posted, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Absent` = `absent`.
 - When only some members' votes are posted (the rest `Not posted`), the counts can be lower than the totals but never higher.
 - While the result is `Passed (tally pending)` or `Pending`, there are no totals to compare, so member votes aren't checked against them. If member votes are recorded for such a resolution, the check adds a note asking whether the totals can now be filled in.
 

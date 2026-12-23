@@ -76,10 +76,10 @@ GRADE_LEVELS = ["All grades", "Elementary (K–5)", "Middle school", "High schoo
 RESULTS_WITH_TALLY = ["Passed", "Failed"]
 RESULTS_WITHOUT_TALLY = ["Passed (tally pending)", "Pending"]
 RESULTS = RESULTS_WITH_TALLY + RESULTS_WITHOUT_TALLY
-VOTES = ["Yes", "No", "Abstain", "Excused", "Not seated", "Not posted"]
+VOTES = ["Yes", "No", "Abstain", "Absent", "Not seated", "Not posted"]
 TALLY_COLUMNS = ["yes", "no", "abstain", "absent"]
 # Which member vote counts toward which total. "Not seated" and "Not posted" count toward none.
-VOTE_TO_TOTAL = {"Yes": "yes", "No": "no", "Abstain": "abstain", "Excused": "absent"}
+VOTE_TO_TOTAL = {"Yes": "yes", "No": "no", "Abstain": "abstain", "Absent": "absent"}
 
 HEADERS = {
     "resolutions.csv": ["number", "date", "title", "category", "subcategory", "grade_level",
@@ -468,7 +468,7 @@ def check_votes(header: list[str], vote_rows, res_rows, member_keys: list[str], 
                 counted[VOTE_TO_TOTAL[x]] += 1
         expected = {t: int(r[t]) for t in TALLY_COLUMNS}
         partial = len(recorded) < len(values)  # some members still "Not posted"
-        label = {"yes": "Yes", "no": "No", "abstain": "Abstain", "absent": "Excused"}
+        label = {"yes": "Yes", "no": "No", "abstain": "Abstain", "absent": "Absent"}
         for t in TALLY_COLUMNS:
             if (counted[t] > expected[t]) if partial else (counted[t] != expected[t]):
                 report.add("problem", 12, f,
@@ -477,7 +477,7 @@ def check_votes(header: list[str], vote_rows, res_rows, member_keys: list[str], 
                            + (" (Some members are \"Not posted\", so there can be fewer here, but not more.)"
                               if partial else ""),
                            f'Check each member\'s vote and the "{t}" total against the council\'s record. '
-                           '"absent" counts members marked "Excused"; "Not seated" members aren\'t counted.',
+                           '"absent" counts members marked "Absent"; "Not seated" members aren\'t counted.',
                            line)
 
 
