@@ -383,7 +383,16 @@ class ValidAndIncompleteData(unittest.TestCase):
         self.assertClean(run(ds), {12})
 
     def test_not_seated_members_are_not_counted(self):
-        self.assertClean(run(base()))  # #102: 2 Absent + 1 Recused + 2 Not seated, absent=2
+        self.assertClean(run(base()))  # #102: 2 Absent + 1 Recused (conflict of interest) + 2 Not seated, absent=2
+
+    def test_recusal_is_not_an_abstention_or_an_absence(self):
+        ds = base()  # #102: abstain=1, absent=2, plus one recused member
+        self.assertClean(run(ds))
+        for total in ("abstain", "absent"):
+            with self.subTest(total=total):
+                bumped = base()
+                row(bumped, "102")[total] = str(int(row(bumped, "102")[total]) + 1)
+                self.assertIn(12, rules_of(run(bumped), "problem"))
 
     def test_conflicting_records_with_notes_is_accepted_and_not_counted(self):
         ds = base()
