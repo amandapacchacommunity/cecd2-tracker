@@ -5,8 +5,8 @@ number,Bowen,Chew,Egorov,Healy,Khar,Lindquist,Lo,Maisel Shay,Mavlanov,Reid,Serin
 283,No,Yes,No,Yes,Yes,Yes,Yes,Yes,Abstain,Yes,No,Abstain
 284,Abstain,Yes,Abstain,Yes,Yes,Yes,Abstain,Yes,Yes,Yes,Abstain,Yes
 285,Yes,Abstain,Yes,No,Yes,Yes,Abstain,Abstain,Yes,No,Yes,Yes
-286,Yes,Yes,Yes,Yes,Absent,Yes,Yes,Yes,Yes,Yes,Absent,Yes
-287,No,Yes,No,Yes,Absent,Yes,No,No,No,Yes,Absent,No
+286,Yes,Yes,Yes,Yes,Conflicting records,Yes,Yes,Yes,Yes,Yes,Conflicting records,Yes
+287,No,Yes,No,Yes,Absent,Yes,No,Conflicting records,No,Yes,Absent,No
 288,No,Yes,Absent,Yes,Yes,Yes,Yes,Yes,Abstain,Yes,Abstain,Yes
 289,Yes,Yes,Absent,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes
 290,Yes,Yes,Absent,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes

@@ -249,6 +249,8 @@ ERRORS = [
     # Rule 11
     ("11a", 'a vote recorded as "Excused"', m(lambda ds: _vote(ds, "101", 0, "Excused")), "problem", {11}),
     ("11b", 'a vote recorded as "yes" in lower case', m(lambda ds: _vote(ds, "101", 0, "yes")), "problem", {11}),
+    ("11c", '"Conflicting records" with no notes explaining the conflict',
+     m(lambda ds: (_vote(ds, "101", 0, "Conflicting records"), row(ds, "101").__setitem__("notes", ""))), "problem", {11}),
     # Rule 12
     ("12a", "member votes don't match the totals (all posted)", m(lambda ds: _vote(ds, "101", 0, "No")),
      "problem", {12}),
@@ -382,6 +384,19 @@ class ValidAndIncompleteData(unittest.TestCase):
 
     def test_not_seated_members_are_not_counted(self):
         self.assertClean(run(base()))  # #102: 3 Absent + 2 Not seated, absent=3
+
+    def test_conflicting_records_with_notes_is_accepted_and_not_counted(self):
+        ds = base()
+        _vote(ds, "101", 0, "Conflicting records")
+        row(ds, "101")["notes"] = "Conflicting records: the document and the minutes differ for one member."
+        self.assertClean(run(ds))  # 11 Yes counted against a total of 12: allowed, one vote is unresolved
+
+    def test_conflicting_records_cannot_exceed_totals(self):
+        ds = base()
+        _vote(ds, "101", 0, "Conflicting records")
+        _vote(ds, "101", 1, "No")
+        row(ds, "101")["notes"] = "Conflicting records: example."
+        self.assertIn(12, rules_of(run(ds), "problem"))
 
     def test_six_yes_failing_is_correct(self):
         self.assertEqual(row(base(), "102")["result"], "Failed")

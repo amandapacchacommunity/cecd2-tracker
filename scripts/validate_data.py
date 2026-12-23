@@ -76,9 +76,12 @@ GRADE_LEVELS = ["All grades", "Elementary (K–5)", "Middle school", "High schoo
 RESULTS_WITH_TALLY = ["Passed", "Failed"]
 RESULTS_WITHOUT_TALLY = ["Passed (tally pending)", "Pending"]
 RESULTS = RESULTS_WITH_TALLY + RESULTS_WITHOUT_TALLY
-VOTES = ["Yes", "No", "Abstain", "Absent", "Not seated", "Not posted"]
+VOTES = ["Yes", "No", "Abstain", "Absent", "Not seated", "Not posted", "Conflicting records"]
+# Values that mean "this member's vote isn't known": the totals can be higher than the members counted.
+UNKNOWN_VOTES = ["Not posted", "Conflicting records"]
 TALLY_COLUMNS = ["yes", "no", "abstain", "absent"]
-# Which member vote counts toward which total. "Not seated" and "Not posted" count toward none.
+# Which member vote counts toward which total. "Not seated", "Not posted" and "Conflicting records"
+# count toward none.
 VOTE_TO_TOTAL = {"Yes": "yes", "No": "no", "Abstain": "abstain", "Absent": "absent"}
 
 HEADERS = {
@@ -443,7 +446,13 @@ def check_votes(header: list[str], vote_rows, res_rows, member_keys: list[str], 
         if bad or num not in totals:
             continue
         r = totals[num]
-        recorded = [x for x in values.values() if x != "Not posted"]
+        if "Conflicting records" in values.values() and not totals[num]["notes"].strip():
+            report.add("problem", 11, f,
+                       f'{at.capitalize()}: a member is marked "Conflicting records", but the resolution has no '
+                       "notes explaining the conflict.",
+                       "In resolutions.csv notes, say what each official record shows, with the source. "
+                       "Don't pick one account over the other.", line)
+        recorded = [x for x in values.values() if x not in UNKNOWN_VOTES]
         if not recorded:
             continue  # nothing published per member yet: nothing to compare
         if r["result"] in RESULTS_WITHOUT_TALLY:
@@ -467,14 +476,14 @@ def check_votes(header: list[str], vote_rows, res_rows, member_keys: list[str], 
             if x in VOTE_TO_TOTAL:
                 counted[VOTE_TO_TOTAL[x]] += 1
         expected = {t: int(r[t]) for t in TALLY_COLUMNS}
-        partial = len(recorded) < len(values)  # some members still "Not posted"
+        partial = len(recorded) < len(values)  # some members "Not posted" or "Conflicting records"
         label = {"yes": "Yes", "no": "No", "abstain": "Abstain", "absent": "Absent"}
         for t in TALLY_COLUMNS:
             if (counted[t] > expected[t]) if partial else (counted[t] != expected[t]):
                 report.add("problem", 12, f,
                            f'{at.capitalize()}: {counted[t]} member{"s are" if counted[t] != 1 else " is"} '
                            f'marked "{label[t]}", but resolutions.csv gives {expected[t]} for "{t}".'
-                           + (" (Some members are \"Not posted\", so there can be fewer here, but not more.)"
+                           + (" (Some members are \"Not posted\" or \"Conflicting records\", so there can be fewer here, but not more.)"
                               if partial else ""),
                            f'Check each member\'s vote and the "{t}" total against the council\'s record. '
                            '"absent" counts members marked "Absent"; "Not seated" members aren\'t counted.',
