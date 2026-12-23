@@ -98,6 +98,19 @@ The tracker records what the council did. It doesn't judge it.
 - Treat every topic the same way, whichever side of a debate a resolution is on.
 - Plain English: short sentences, everyday words, acronyms spelled out on first use where it helps.
 
+## Source hierarchy
+
+When sources differ, they're weighed in this order, most authoritative first:
+
+1. **Final, formally approved official records**, such as minutes that state "Approved by the Council on …", or a resolution document marked as passed with its vote.
+2. **Official documents whose approval status is unconfirmed**, such as council or NYC Public Schools documents that don't say whether they're final.
+3. **Draft records**, such as minutes marked "DRAFT". Always labeled provisional in `notes` when used.
+4. **Secondary or independently recorded information**, such as a meeting video watched by a contributor, or notes taken at a meeting. It can point to an official record but isn't cited in place of one (see [CONTRIBUTING](../CONTRIBUTING.md#accepted-sources)).
+5. **Undocumented historical entries**: values already in the tracker whose source wasn't recorded.
+
+- **A higher source corrects a lower one:** update the published data to the higher source, cite it in `notes`, and log the old and new values in [CORRECTIONS.md](CORRECTIONS.md).
+- **Sources at the same level conflict**, especially two official records (levels 1 and 2): don't choose. Keep and disclose the discrepancy as described below, until an authoritative clarification is published.
+
 ## Discrepancies and gaps
 
 A standing rule for everyone, including the maintainer: **discrepancies, unclear voting statuses and missing source documents are stated openly, never settled by assumption.**
@@ -106,6 +119,7 @@ A standing rule for everyone, including the maintainer: **discrepancies, unclear
 - **A status is unclear** (absent or excused? abstained or didn't vote?): use the wording of the record. Don't upgrade, downgrade or reinterpret it. If the record doesn't say, the tracker doesn't either.
 - **No source document is linked** for a fact: say in `notes` where the fact comes from (for example "Votes from the council's approved minutes of …"). If the source can't be identified, say that instead.
 - **Provisional and approved records are different.** Draft minutes can point to a fact, but cite the approved version. If only a draft exists, say so in `notes`.
+- **Every correction leaves an audit trail.** When published data changes because a better source was found, add an entry to [CORRECTIONS.md](CORRECTIONS.md) with the date, the record, the old and new values, the source of each and its level in the [source hierarchy](#source-hierarchy), and the pull request. Git history keeps the full detail; the log makes it easy to find.
 - Every recorded fact should be traceable to an official record, and the tracker's notes describe records, not opinions about them.
 
 ## Validation checklist

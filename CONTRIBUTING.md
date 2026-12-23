@@ -34,7 +34,7 @@ Every fact added or changed needs a link to an official source:
 
 **Not accepted as a source:** news articles, social media, blogs, advocacy group materials, screenshots of private messages or emails, and personal recollection. They can point you to an official record, but the official record is what we cite.
 
-If official sources disagree, say so in your issue or PR and link both. We record a value only when it's confirmed; otherwise the item is labeled `needs-verification` and stays as it is. Disagreements, unclear statuses and missing source documents are written down in the data's notes, never settled by assumption. See [Discrepancies and gaps](docs/DATA.md#discrepancies-and-gaps).
+If official sources disagree, say so in your issue or PR and link both. We record a value only when it's confirmed; otherwise the item is labeled `needs-verification` and stays as it is. Disagreements, unclear statuses and missing source documents are written down in the data's notes, never settled by assumption. See [Discrepancies and gaps](docs/DATA.md#discrepancies-and-gaps) and the [source hierarchy](docs/DATA.md#source-hierarchy); corrections are logged in [docs/CORRECTIONS.md](docs/CORRECTIONS.md).
 
 ## Privacy
 
