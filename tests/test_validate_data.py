@@ -45,10 +45,10 @@ def base() -> dict:
         dict(number="101", date="2026-09-10", title="Ask schools to publish phone policies before the year starts",
              category="Health & Safety", subcategory="Phones & screens", grade_level="All grades",
              result="Passed", yes="12", no="0", abstain="0", absent="0", notes=""),
-        # 6-0 still fails: passing takes 7. Two members not yet seated.
+        # 6-0 still fails: passing takes 7. Two members not yet seated, one recused.
         dict(number="102", date="2026-09-10", title="Request a study of afterschool program capacity",
              category="Academics & Programs", subcategory="Afterschool", grade_level="Elementary (K–5)",
-             result="Failed", yes="6", no="0", abstain="1", absent="3", notes="6 yes wasn't enough: passing takes 7."),
+             result="Failed", yes="6", no="0", abstain="1", absent="2", notes="6 yes wasn't enough: passing takes 7."),
         # Totals published, individual votes not.
         dict(number="103", date="2026-10-15", title="Support translated family notices", category="Equity & Inclusion",
              subcategory="Parent voice", grade_level="All grades", result="Passed", yes="8", no="2", abstain="1",
@@ -68,7 +68,7 @@ def base() -> dict:
     ]
     votes = {
         "101": ["Yes"] * 12,
-        "102": ["Yes"] * 6 + ["Abstain"] + ["Absent"] * 3 + ["Not seated"] * 2,
+        "102": ["Yes"] * 6 + ["Abstain"] + ["Absent"] * 2 + ["Recused (conflict of interest)"] + ["Not seated"] * 2,
         "103": ["Not posted"] * 12,
         "104": ["Yes"] * 5 + ["No"] * 2 + ["Not posted"] * 5,
         "105": ["Not posted"] * 12,
@@ -383,7 +383,16 @@ class ValidAndIncompleteData(unittest.TestCase):
         self.assertClean(run(ds), {12})
 
     def test_not_seated_members_are_not_counted(self):
-        self.assertClean(run(base()))  # #102: 3 Absent + 2 Not seated, absent=3
+        self.assertClean(run(base()))  # #102: 2 Absent + 1 Recused (conflict of interest) + 2 Not seated, absent=2
+
+    def test_recusal_is_not_an_abstention_or_an_absence(self):
+        ds = base()  # #102: abstain=1, absent=2, plus one recused member
+        self.assertClean(run(ds))
+        for total in ("abstain", "absent"):
+            with self.subTest(total=total):
+                bumped = base()
+                row(bumped, "102")[total] = str(int(row(bumped, "102")[total]) + 1)
+                self.assertIn(12, rules_of(run(bumped), "problem"))
 
     def test_conflicting_records_with_notes_is_accepted_and_not_counted(self):
         ds = base()
