@@ -21,7 +21,7 @@ It's a single web page (`index.html`) that reads its data from the CSV files in 
 After each council meeting, once the minutes are posted:
 
 1. **`data/resolutions.csv`**: add one row per new resolution. Fill in the number, date (`YYYY-MM-DD`), a plain-English title, category, subcategory, grade level, result, and the yes/no/abstain/absent totals. `absent` counts members marked `Absent`; leave all four totals blank while the tally is pending.
-2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Absent`, `Not seated` or `Not posted`.
+2. **`data/votes.csv`**: add one row per resolution with each member's vote: `Yes`, `No`, `Abstain`, `Absent`, `Recused (conflict of interest)`, `Not seated` or `Not posted`.
 3. **`data/meta.json`**: update the next meeting and `last_updated`. Keep the date in the form `Tuesday, December 15, 2026 · 6:30 PM`: the countdown and the timeline's "Next meeting" pin read it (as New York time). Use only a date an official CECD2 source lists, such as the council's [meetings page](https://www.cecd2.net/meetings).
 4. Check the change against the [validation checklist](docs/DATA.md#validation-checklist).
 5. Make the changes as a pull request (see below), with a link to the official source for each change in its description, for example the minutes or [cecd2.net/passed-resolutions](https://www.cecd2.net/passed-resolutions). Merge it once the **Data checks** and **Source links** checks pass.

@@ -76,12 +76,12 @@ GRADE_LEVELS = ["All grades", "Elementary (K–5)", "Middle school", "High schoo
 RESULTS_WITH_TALLY = ["Passed", "Failed"]
 RESULTS_WITHOUT_TALLY = ["Passed (tally pending)", "Pending"]
 RESULTS = RESULTS_WITH_TALLY + RESULTS_WITHOUT_TALLY
-VOTES = ["Yes", "No", "Abstain", "Absent", "Not seated", "Not posted", "Conflicting records"]
+VOTES = ["Yes", "No", "Abstain", "Absent", "Recused (conflict of interest)", "Not seated", "Not posted", "Conflicting records"]
 # Values that mean "this member's vote isn't known": the totals can be higher than the members counted.
 UNKNOWN_VOTES = ["Not posted", "Conflicting records"]
 TALLY_COLUMNS = ["yes", "no", "abstain", "absent"]
-# Which member vote counts toward which total. "Not seated", "Not posted" and "Conflicting records"
-# count toward none.
+# Which member vote counts toward which total. "Recused (conflict of interest)", "Not seated", "Not posted" and
+# "Conflicting records" count toward none. A recusal is not an abstention or an absence.
 VOTE_TO_TOTAL = {"Yes": "yes", "No": "no", "Abstain": "abstain", "Absent": "absent"}
 
 HEADERS = {
@@ -486,7 +486,7 @@ def check_votes(header: list[str], vote_rows, res_rows, member_keys: list[str], 
                            + (" (Some members are \"Not posted\" or \"Conflicting records\", so there can be fewer here, but not more.)"
                               if partial else ""),
                            f'Check each member\'s vote and the "{t}" total against the council\'s record. '
-                           '"absent" counts members marked "Absent"; "Not seated" members aren\'t counted.',
+                           '"absent" counts members marked "Absent"; "Recused (conflict of interest)" and "Not seated" members aren\'t counted.',
                            line)
 
 

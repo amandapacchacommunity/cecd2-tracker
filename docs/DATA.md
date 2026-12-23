@@ -34,7 +34,7 @@ Columns, in this order: `number,date,title,category,subcategory,grade_level,resu
 
 **Counting rules**
 
-- `absent` counts members marked `Absent`. Members marked `Not seated` weren't on the council yet and aren't counted anywhere.
+- `absent` counts members marked `Absent`. Members marked `Recused (conflict of interest)` or `Not seated` aren't counted anywhere. (`Not seated` members weren't on the council yet.)
 - `yes + no + abstain + absent` can't exceed 12, the number of voting seats.
 - Passing takes **7 yes votes**, a majority of the 12 voting seats, not just more yes than no. So `result` is `Passed` exactly when `yes` is 7 or more, and `Failed` when it's 6 or fewer.
 
@@ -43,8 +43,9 @@ Columns, in this order: `number,date,title,category,subcategory,grade_level,resu
 Columns: `number`, then one column per member, named with the member's `key` from `members.csv`.
 
 - Exactly one row for each row in `resolutions.csv`, with the same numbers in the same order.
-- Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Absent`, `Not seated`, `Not posted`, `Conflicting records`.
+- Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Absent`, `Recused (conflict of interest)`, `Not seated`, `Not posted`, `Conflicting records`.
 - Use `Absent` when the council's vote record lists the member as absent, or under a combined "Absent/Excused" heading. The tracker doesn't record whether an absence was excused: vote records don't say, so the tracker doesn't infer it. (A meeting's roll call in the minutes may.)
+- Use `Recused (conflict of interest)` only when the council's record says the member didn't vote because of a conflict of interest, and quote the record's wording in `notes` (see #311). A recusal isn't an abstention or an absence, and it counts toward no total.
 - Use `Conflicting records` when official records disagree about how a member voted. It counts toward no total, and the resolution's `notes` must say what each record shows (see [Discrepancies and gaps](#discrepancies-and-gaps)).
 - Use `Not posted` when the council published totals but not how each member voted. A row can be all `Not posted` (see #305–#313).
 - When every member's vote is posted, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Absent` = `absent`.
