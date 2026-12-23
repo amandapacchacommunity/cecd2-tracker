@@ -68,7 +68,7 @@ def base() -> dict:
     ]
     votes = {
         "101": ["Yes"] * 12,
-        "102": ["Yes"] * 6 + ["Abstain"] + ["Excused"] * 3 + ["Not seated"] * 2,
+        "102": ["Yes"] * 6 + ["Abstain"] + ["Absent"] * 3 + ["Not seated"] * 2,
         "103": ["Not posted"] * 12,
         "104": ["Yes"] * 5 + ["No"] * 2 + ["Not posted"] * 5,
         "105": ["Not posted"] * 12,
@@ -247,14 +247,16 @@ ERRORS = [
     ("10b", "two members with the same key",
      m(lambda ds: ds["members"].append(dict(ds["members"][0], name="Another Avery"))), "problem", {10}),
     # Rule 11
-    ("11a", 'a vote recorded as "Absent"', m(lambda ds: _vote(ds, "101", 0, "Absent")), "problem", {11}),
+    ("11a", 'a vote recorded as "Excused"', m(lambda ds: _vote(ds, "101", 0, "Excused")), "problem", {11}),
     ("11b", 'a vote recorded as "yes" in lower case', m(lambda ds: _vote(ds, "101", 0, "yes")), "problem", {11}),
+    ("11c", '"Conflicting records" with no notes explaining the conflict',
+     m(lambda ds: (_vote(ds, "101", 0, "Conflicting records"), row(ds, "101").__setitem__("notes", ""))), "problem", {11}),
     # Rule 12
     ("12a", "member votes don't match the totals (all posted)", m(lambda ds: _vote(ds, "101", 0, "No")),
      "problem", {12}),
     ("12b", "more posted Yes votes than the yes total (partly posted)",
      m(lambda ds: [_vote(ds, "104", i, "Yes") for i in (7, 8, 9)]), "problem", {12}),
-    ("12c", '"Excused" count doesn\'t match "absent"', m(lambda ds: _vote(ds, "102", 10, "Excused")),
+    ("12c", '"Absent" count doesn\'t match "absent"', m(lambda ds: _vote(ds, "102", 10, "Absent")),
      "problem", {12}),
     # Rule 13
     ("13a", "a summary for a resolution that doesn't exist",
@@ -370,7 +372,7 @@ class ValidAndIncompleteData(unittest.TestCase):
 
     def test_tally_pending_with_member_votes_is_only_a_note(self):
         ds = base()
-        ds["votes"]["105"] = ["Yes"] * 9 + ["Excused"] * 3
+        ds["votes"]["105"] = ["Yes"] * 9 + ["Absent"] * 3
         self.assertClean(run(ds), {12})
         self.assertEqual(rules_of(run(ds), "review"), {12})
 
@@ -381,7 +383,20 @@ class ValidAndIncompleteData(unittest.TestCase):
         self.assertClean(run(ds), {12})
 
     def test_not_seated_members_are_not_counted(self):
-        self.assertClean(run(base()))  # #102: 3 Excused + 2 Not seated, absent=3
+        self.assertClean(run(base()))  # #102: 3 Absent + 2 Not seated, absent=3
+
+    def test_conflicting_records_with_notes_is_accepted_and_not_counted(self):
+        ds = base()
+        _vote(ds, "101", 0, "Conflicting records")
+        row(ds, "101")["notes"] = "Conflicting records: the document and the minutes differ for one member."
+        self.assertClean(run(ds))  # 11 Yes counted against a total of 12: allowed, one vote is unresolved
+
+    def test_conflicting_records_cannot_exceed_totals(self):
+        ds = base()
+        _vote(ds, "101", 0, "Conflicting records")
+        _vote(ds, "101", 1, "No")
+        row(ds, "101")["notes"] = "Conflicting records: example."
+        self.assertIn(12, rules_of(run(ds), "problem"))
 
     def test_six_yes_failing_is_correct(self):
         self.assertEqual(row(base(), "102")["result"], "Failed")

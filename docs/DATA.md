@@ -34,7 +34,7 @@ Columns, in this order: `number,date,title,category,subcategory,grade_level,resu
 
 **Counting rules**
 
-- `absent` counts members marked `Excused`. Members marked `Not seated` weren't on the council yet and aren't counted anywhere.
+- `absent` counts members marked `Absent`. Members marked `Not seated` weren't on the council yet and aren't counted anywhere.
 - `yes + no + abstain + absent` can't exceed 12, the number of voting seats.
 - Passing takes **7 yes votes**, a majority of the 12 voting seats, not just more yes than no. So `result` is `Passed` exactly when `yes` is 7 or more, and `Failed` when it's 6 or fewer.
 
@@ -43,9 +43,11 @@ Columns, in this order: `number,date,title,category,subcategory,grade_level,resu
 Columns: `number`, then one column per member, named with the member's `key` from `members.csv`.
 
 - Exactly one row for each row in `resolutions.csv`, with the same numbers in the same order.
-- Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Excused`, `Not seated`, `Not posted`.
+- Each cell is exactly one of: `Yes`, `No`, `Abstain`, `Absent`, `Not seated`, `Not posted`, `Conflicting records`.
+- Use `Absent` when the council's vote record lists the member as absent, or under a combined "Absent/Excused" heading. The tracker doesn't record whether an absence was excused: vote records don't say, so the tracker doesn't infer it. (A meeting's roll call in the minutes may.)
+- Use `Conflicting records` when official records disagree about how a member voted. It counts toward no total, and the resolution's `notes` must say what each record shows (see [Discrepancies and gaps](#discrepancies-and-gaps)).
 - Use `Not posted` when the council published totals but not how each member voted. A row can be all `Not posted` (see #305–#313).
-- When every member's vote is posted, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Excused` = `absent`.
+- When every member's vote is posted, the counts must match the totals in `resolutions.csv`: `Yes` = `yes`, `No` = `no`, `Abstain` = `abstain`, `Absent` = `absent`.
 - When only some members' votes are posted (the rest `Not posted`), the counts can be lower than the totals but never higher.
 - While the result is `Passed (tally pending)` or `Pending`, there are no totals to compare, so member votes aren't checked against them. If member votes are recorded for such a resolution, the check adds a note asking whether the totals can now be filled in.
 
@@ -95,6 +97,16 @@ The tracker records what the council did. It doesn't judge it.
 - Treat every topic the same way, whichever side of a debate a resolution is on.
 - Plain English: short sentences, everyday words, acronyms spelled out on first use where it helps.
 
+## Discrepancies and gaps
+
+A standing rule for everyone, including the maintainer: **discrepancies, unclear voting statuses and missing source documents are stated openly, never settled by assumption.**
+
+- **Official records disagree** (for example a resolution document and the minutes, or two parts of one document): record what each says in `notes`, with where it says it. Don't choose one. Mark the affected members `Conflicting records`. Change the record only when an authoritative clarification is published, and cite it.
+- **A status is unclear** (absent or excused? abstained or didn't vote?): use the wording of the record. Don't upgrade, downgrade or reinterpret it. If the record doesn't say, the tracker doesn't either.
+- **No source document is linked** for a fact: say in `notes` where the fact comes from (for example "Votes from the council's approved minutes of …"). If the source can't be identified, say that instead.
+- **Provisional and approved records are different.** Draft minutes can point to a fact, but cite the approved version. If only a draft exists, say so in `notes`.
+- Every recorded fact should be traceable to an official record, and the tracker's notes describe records, not opinions about them.
+
 ## Validation checklist
 
 Every change to `data/` must pass these checks. `scripts/validate_data.py` runs them automatically on every pull request (see [Automatic checks](#automatic-checks)); you can also run it yourself.
@@ -114,8 +126,8 @@ Every change to `data/` must pass these checks. `scripts/validate_data.py` runs 
 **`votes.csv` and `members.csv`**
 9. Same resolution numbers, in the same order, as `resolutions.csv`.
 10. Member columns match `members.csv` keys exactly; keys are unique.
-11. Every vote uses an allowed value.
-12. Member votes agree with the totals: exactly when all are posted, never more than the totals when some are `Not posted`, and not compared while the tally is pending.
+11. Every vote uses an allowed value, and any `Conflicting records` vote is explained in the resolution's notes.
+12. Member votes agree with the totals: exactly when all are known, never more than the totals when some are `Not posted` or `Conflicting records`, and not compared while the tally is pending.
 
 **`resolution-details.json`**
 13. Every key is a resolution number in `resolutions.csv` whose result isn't `Failed`.

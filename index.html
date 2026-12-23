@@ -692,7 +692,7 @@
             el("span", { text: "· " + fmtDate(r.date) })));
         const detail = el("div", { class: "detail" });
         if (r.notes) detail.append(el("p", { class: "note", text: r.notes }));
-        detail.append(el("p", { class: "note", text: `Yes ${r.yes || "–"} · No ${r.no || "–"} · Abstain ${r.abstain || "–"} · Absent/excused ${r.absent || "–"} · Grade level: ${r.grade_level}` }));
+        detail.append(el("p", { class: "note", text: `Yes ${r.yes || "–"} · No ${r.no || "–"} · Abstain ${r.abstain || "–"} · Absent ${r.absent || "–"} · Grade level: ${r.grade_level}` }));
         const v = votes[r.number];
         if (v && memberKeys.some(k => v[k] && v[k] !== "Not posted")) {
           const grid = el("div", { class: "votes" });

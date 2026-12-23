@@ -42,7 +42,7 @@ body:
     id: correct
     attributes:
       label: What it should show
-      placeholder: "5 yes, 6 no, 1 excused."
+      placeholder: "5 yes, 6 no, 1 absent."
     validations:
       required: true
   - type: textarea

@@ -29,7 +29,7 @@ body:
       multiple: true
       options:
         - A new resolution
-        - Vote totals (yes / no / abstain / excused)
+        - Vote totals (yes / no / abstain / absent)
         - How each member voted
         - The published resolution document or a plain-language summary
         - The NYC Public Schools response
